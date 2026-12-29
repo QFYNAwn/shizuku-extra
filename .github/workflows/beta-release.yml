@@ -66,6 +66,7 @@ jobs:
             printf 'KEYSTORE_ALIAS=%s\n' "$BETA_KEY_ALIAS"
             printf 'KEYSTORE_ALIAS_PASSWORD=%s\n' "$BETA_KEY_PASSWORD"
             printf 'KEYSTORE_FILE=../key.jks\n'
+            printf 'KEYSTORE_TYPE=JKS\n'
           } > signing.properties
 
       - name: Build release APK

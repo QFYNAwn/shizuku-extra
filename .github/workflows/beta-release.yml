@@ -1,0 +1,113 @@
+name: Beta release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag, must start with beta- (for example: beta-1)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Validate tag
+        run: |
+          if [[ ! "$TAG" =~ ^beta-[A-Za-z0-9._-]+$ ]]; then
+            echo "tag must start with beta- and contain only letters, digits, '.', '_' or '-'" >&2
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null 2>&1; then
+            echo "Tag $TAG already exists" >&2
+            exit 1
+          fi
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "Release $TAG already exists" >&2
+            exit 1
+          fi
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Configure beta signing
+        env:
+          BETA_KEYSTORE: ${{ secrets.BETA_KEYSTORE }}
+          BETA_KEYSTORE_PASSWORD: ${{ secrets.BETA_KEYSTORE_PASSWORD }}
+          BETA_KEY_ALIAS: ${{ secrets.BETA_KEY_ALIAS }}
+          BETA_KEY_PASSWORD: ${{ secrets.BETA_KEY_PASSWORD }}
+        run: |
+          if [ -z "$BETA_KEYSTORE" ] || [ -z "$BETA_KEYSTORE_PASSWORD" ] || [ -z "$BETA_KEY_ALIAS" ] || [ -z "$BETA_KEY_PASSWORD" ]; then
+            echo "Beta signing secrets are not configured, see BETA.md" >&2
+            exit 1
+          fi
+          echo "$BETA_KEYSTORE" | base64 --decode > key.jks
+          {
+            printf 'KEYSTORE_PASSWORD=%s\n' "$BETA_KEYSTORE_PASSWORD"
+            printf 'KEYSTORE_ALIAS=%s\n' "$BETA_KEY_ALIAS"
+            printf 'KEYSTORE_ALIAS_PASSWORD=%s\n' "$BETA_KEY_PASSWORD"
+            printf 'KEYSTORE_FILE=../key.jks\n'
+          } > signing.properties
+
+      - name: Build release APK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          echo 'android.sdk.channel=3' >> gradle.properties
+          ./gradlew :manager:assembleRelease
+
+      - name: Prepare APK
+        run: |
+          cp manager/build/outputs/apk/release/shizuku-v*-release.apk "shizuku-extra-$TAG.apk"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shizuku-extra-${{ inputs.tag }}
+          path: shizuku-extra-${{ inputs.tag }}.apk
+
+      - name: Create GitHub prerelease
+        run: |
+          cat > release-notes.md <<EOF
+          Shizuku Extra beta ${TAG}
+
+          Beta changes:
+          - Liquid glass visual effect on the home screen
+          - Toggle: Settings -> Appearance -> Liquid glass
+          - Other screens are unchanged
+
+          Build commit: ${GITHUB_SHA}
+
+          Install:
+          This beta is signed with a key different from the official Shizuku app,
+          so it cannot be installed as an update over the official app.
+          Uninstall the official Shizuku manager first, then install this APK and
+          start the Shizuku service again.
+          EOF
+          gh release create "$TAG" "shizuku-extra-${TAG}.apk" \
+            --target "$GITHUB_SHA" \
+            --title "Shizuku Extra Beta ${TAG}" \
+            --notes-file release-notes.md \
+            --prerelease
+
+      - name: Clean up signing materials
+        if: always()
+        run: rm -f key.jks signing.properties release-notes.md

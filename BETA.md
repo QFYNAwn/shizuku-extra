@@ -1,0 +1,64 @@
+# Shizuku Extra Beta
+
+这个 fork 的 beta 测试包由 `.github/workflows/beta-release.yml` 构建并发布到 GitHub Releases（预发布）。
+
+## 一次性准备：beta 签名
+
+beta 包需要一套独立的签名密钥，不能使用官方 Shizuku 的签名。请先在一台有 JDK 的电脑上生成，并妥善保存 keystore（不要提交到仓库）：
+
+```bash
+keytool -genkeypair -v \
+  -keystore shizuku-extra-beta.jks -storetype JKS \
+  -alias shizuku-extra-beta \
+  -keyalg RSA -keysize 4096 -validity 10000 \
+  -dname "CN=Shizuku Extra Beta" \
+  -storepass '<store-password>' -keypass '<key-password>'
+
+base64 < shizuku-extra-beta.jks | tr -d '\n' > shizuku-extra-beta.jks.b64
+```
+
+然后在 fork 仓库的 **Settings → Secrets and variables → Actions** 添加 4 个 Repository secrets：
+
+| Secret | 值 |
+| --- | --- |
+| `BETA_KEYSTORE` | `shizuku-extra-beta.jks.b64` 的内容 |
+| `BETA_KEYSTORE_PASSWORD` | `<store-password>` |
+| `BETA_KEY_ALIAS` | `shizuku-extra-beta` |
+| `BETA_KEY_PASSWORD` | `<key-password>` |
+
+也可以用 GitHub CLI（把仓库名换成实际的 fork 地址）：
+
+```bash
+gh secret set BETA_KEYSTORE --repo QFYNAwn/Shizuku < shizuku-extra-beta.jks.b64
+gh secret set BETA_KEYSTORE_PASSWORD --repo QFYNAwn/Shizuku --body '<store-password>'
+gh secret set BETA_KEY_ALIAS --repo QFYNAwn/Shizuku --body 'shizuku-extra-beta'
+gh secret set BETA_KEY_PASSWORD --repo QFYNAwn/Shizuku --body '<key-password>'
+```
+
+同时确认 fork 的 **Settings → Actions → General** 已允许运行 Actions。
+
+## 发布 beta
+
+1. 把改动推送到 fork 的**默认分支**（通常是 `master`）。`workflow_dispatch` 工作流必须存在于默认分支，Actions 页面才会出现 **Run workflow** 按钮。
+2. 在 fork 仓库打开 **Actions → Beta release → Run workflow**，填写 tag（必须以 `beta-` 开头，例如 `beta-1`）。
+3. 工作流会：
+   - 用 beta keystore 构建 `:manager:assembleRelease`；
+   - 上传 `shizuku-extra-<tag>.apk` artifact；
+   - 创建同名 tag 和 **prerelease**，并附上 APK 与安装说明。
+4. 或使用命令行触发：
+
+```bash
+gh workflow run beta-release.yml --repo QFYNAwn/Shizuku --ref master -f tag=beta-1
+gh run watch --repo QFYNAwn/Shizuku
+```
+
+每次发布请使用新的 tag 和新的提交（APK 的 versionCode 来自 git 提交数）。tag 已存在时工作流会直接失败，不会覆盖已有 Release。
+
+普通 push 由 `.github/workflows/app.yml` 负责编译检查；这个工作流在 fork 上不会尝试使用官方的签名 secrets，release 会退回 debug 签名，仅用于验证能编译通过。
+
+## 安装说明（写给测试者）
+
+- beta 使用新签名，和官方 Shizuku **签名不同**，不能覆盖安装。请先卸载官方 Shizuku 管理器，再安装 beta APK，然后重新启动 Shizuku 服务。
+- Beta 包名仍为 `moe.shizuku.privileged.api`，所以设备上只能保留官方版或 beta 版之一。
+- 进入 **设置 → 界面外观 → 液态玻璃** 打开效果；默认关闭，只影响首页，其他界面保持原样。
+- 当前液态玻璃是“流动背景 + 半透明玻璃表面 + 高光/描边”的视觉效果，不是真正的实时背景模糊。

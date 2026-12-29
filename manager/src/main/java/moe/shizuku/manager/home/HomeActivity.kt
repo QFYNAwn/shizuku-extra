@@ -2,6 +2,7 @@ package moe.shizuku.manager.home
 
 import android.content.DialogInterface
 import android.content.Intent
+import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.os.Process
 import android.text.method.LinkMovementMethod
@@ -9,16 +10,19 @@ import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
+import android.view.ViewGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.app.AppBarActivity
+import moe.shizuku.manager.app.ThemeHelper
 import moe.shizuku.manager.databinding.AboutDialogBinding
 import moe.shizuku.manager.databinding.HomeActivityBinding
 import moe.shizuku.manager.ktx.toHtml
 import moe.shizuku.manager.management.appsViewModel
 import moe.shizuku.manager.settings.SettingsActivity
 import moe.shizuku.manager.utils.AppIconCache
+import moe.shizuku.manager.widget.LiquidGlassBackgroundDrawable
 import rikka.core.ktx.unsafeLazy
 import rikka.lifecycle.Status
 import rikka.lifecycle.viewModels
@@ -42,11 +46,18 @@ abstract class HomeActivity : AppBarActivity() {
     private val appsModel by appsViewModel()
     private val adapter by unsafeLazy { HomeAdapter(homeModel, appsModel) }
 
+    private var liquidGlassApplied = false
+    private var liquidGlassBackground: LiquidGlassBackgroundDrawable? = null
+    private var liquidGlassRootBackground: Drawable? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         val binding = HomeActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        liquidGlassApplied = ThemeHelper.isLiquidGlassEnabled(this)
+        applyLiquidGlass(liquidGlassApplied)
 
         homeModel.serviceStatus.observe(this) {
             if (it.status == Status.SUCCESS) {
@@ -73,7 +84,22 @@ abstract class HomeActivity : AppBarActivity() {
 
     override fun onResume() {
         super.onResume()
+
+        val enabled = ThemeHelper.isLiquidGlassEnabled(this)
+        if (enabled != liquidGlassApplied) {
+            liquidGlassApplied = enabled
+            recreate()
+            return
+        }
+
+        applyLiquidGlass(enabled)
+        liquidGlassBackground?.start()
         checkServerStatus()
+    }
+
+    override fun onPause() {
+        liquidGlassBackground?.stop()
+        super.onPause()
     }
 
     private fun checkServerStatus() {
@@ -81,9 +107,29 @@ abstract class HomeActivity : AppBarActivity() {
     }
 
     override fun onDestroy() {
+        liquidGlassBackground?.release()
         super.onDestroy()
         Shizuku.removeBinderReceivedListener(binderReceivedListener)
         Shizuku.removeBinderDeadListener(binderDeadListener)
+    }
+
+    private fun applyLiquidGlass(enabled: Boolean) {
+        val root = findViewById<ViewGroup>(R.id.root) ?: return
+        if (enabled) {
+            if (liquidGlassBackground == null) {
+                liquidGlassRootBackground = root.background
+                liquidGlassBackground = LiquidGlassBackgroundDrawable(this).also {
+                    root.background = it
+                }
+            }
+        } else {
+            liquidGlassBackground?.let {
+                root.background = liquidGlassRootBackground
+                it.release()
+            }
+            liquidGlassBackground = null
+            liquidGlassRootBackground = null
+        }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {

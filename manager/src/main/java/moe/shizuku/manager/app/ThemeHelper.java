@@ -18,6 +18,7 @@ public class ThemeHelper {
     public static final String KEY_LIGHT_THEME = "light_theme";
     public static final String KEY_BLACK_NIGHT_THEME = "black_night_theme";
     public static final String KEY_USE_SYSTEM_COLOR = "use_system_color";
+    public static final String KEY_LIQUID_GLASS = "liquid_glass";
 
     public static boolean isBlackNightTheme(Context context) {
         return ShizukuSettings.getPreferences().getBoolean(KEY_BLACK_NIGHT_THEME, EnvironmentUtils.isWatch(context));
@@ -26,6 +27,10 @@ public class ThemeHelper {
     public static boolean isUsingSystemColor() {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
                 && ShizukuSettings.getPreferences().getBoolean(KEY_USE_SYSTEM_COLOR, true);
+    }
+
+    public static boolean isLiquidGlassEnabled(Context context) {
+        return ShizukuSettings.getPreferences().getBoolean(KEY_LIQUID_GLASS, false);
     }
 
     public static String getTheme(Context context) {

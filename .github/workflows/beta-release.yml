@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag, must start with beta- (for example: beta-1)'
+        description: 'Release tag, must contain beta (for example: beta-1 or v0.0.1beta)'
         required: true
         type: string
 
@@ -28,8 +28,8 @@ jobs:
 
       - name: Validate tag
         run: |
-          if [[ ! "$TAG" =~ ^beta-[A-Za-z0-9._-]+$ ]]; then
-            echo "tag must start with beta- and contain only letters, digits, '.', '_' or '-'" >&2
+          if [[ ! "$TAG" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || [[ ! "$TAG" =~ beta ]]; then
+            echo "tag must be a valid git tag containing 'beta' (for example: beta-1 or v0.0.1beta)" >&2
             exit 1
           fi
           if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null 2>&1; then
@@ -78,7 +78,7 @@ jobs:
 
       - name: Prepare APK
         run: |
-          cp manager/build/outputs/apk/release/shizuku-v*-release.apk "shizuku-extra-$TAG.apk"
+          cp manager/build/outputs/apk/release/shizuku-extra-*-release.apk "shizuku-extra-$TAG.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -89,7 +89,7 @@ jobs:
       - name: Create GitHub prerelease
         run: |
           cat > release-notes.md <<EOF
-          Shizuku Extra beta ${TAG}
+          Shizuku Extra ${TAG}
 
           Beta changes:
           - Liquid glass visual effect on the home screen
@@ -106,7 +106,7 @@ jobs:
           EOF
           gh release create "$TAG" "shizuku-extra-${TAG}.apk" \
             --target "$GITHUB_SHA" \
-            --title "Shizuku Extra Beta ${TAG}" \
+            --title "Shizuku Extra ${TAG}" \
             --notes-file release-notes.md \
             --prerelease
 

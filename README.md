@@ -1,4 +1,6 @@
-# Shizuku
+# Shizuku Extra
+
+Shizuku Extra is an independently versioned fork of [Shizuku](https://github.com/RikkaApps/Shizuku) that adds UI features such as the toggleable Liquid Glass home screen. It keeps the Shizuku package name and API so existing Shizuku-enabled apps continue to work.
 
 ## Background
 

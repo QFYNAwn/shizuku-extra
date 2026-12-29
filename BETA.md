@@ -1,6 +1,8 @@
 # Shizuku Extra Beta
 
-这个 fork 的 beta 测试包由 `.github/workflows/beta-release.yml` 构建并发布到 GitHub Releases（预发布）。
+此仓库是从 RikkaApps/Shizuku 迁移过来的独立私有仓库，不再处于 GitHub fork network 中。
+
+这个仓库的 beta 测试包由 `.github/workflows/beta-release.yml` 构建并发布到 GitHub Releases（预发布）。私有仓库的 Releases 只有协作者可见；给测试者安装包时，可以直接发 APK，或临时加为协作者。
 
 ## 一次性准备：beta 签名
 
@@ -17,7 +19,7 @@ keytool -genkeypair -v \
 base64 < shizuku-extra-beta.jks | tr -d '\n' > shizuku-extra-beta.jks.b64
 ```
 
-然后在 fork 仓库的 **Settings → Secrets and variables → Actions** 添加 4 个 Repository secrets：
+然后在仓库的 **Settings → Secrets and variables → Actions** 添加 4 个 Repository secrets：
 
 | Secret | 值 |
 | --- | --- |
@@ -26,21 +28,21 @@ base64 < shizuku-extra-beta.jks | tr -d '\n' > shizuku-extra-beta.jks.b64
 | `BETA_KEY_ALIAS` | `shizuku-extra-beta` |
 | `BETA_KEY_PASSWORD` | `<key-password>` |
 
-也可以用 GitHub CLI（把仓库名换成实际的 fork 地址）：
+也可以用 GitHub CLI（把仓库名换成实际地址）：
 
 ```bash
-gh secret set BETA_KEYSTORE --repo QFYNAwn/Shizuku < shizuku-extra-beta.jks.b64
-gh secret set BETA_KEYSTORE_PASSWORD --repo QFYNAwn/Shizuku --body '<store-password>'
-gh secret set BETA_KEY_ALIAS --repo QFYNAwn/Shizuku --body 'shizuku-extra-beta'
-gh secret set BETA_KEY_PASSWORD --repo QFYNAwn/Shizuku --body '<key-password>'
+gh secret set BETA_KEYSTORE --repo QFYNAwn/shizuku-extra < shizuku-extra-beta.jks.b64
+gh secret set BETA_KEYSTORE_PASSWORD --repo QFYNAwn/shizuku-extra --body '<store-password>'
+gh secret set BETA_KEY_ALIAS --repo QFYNAwn/shizuku-extra --body 'shizuku-extra-beta'
+gh secret set BETA_KEY_PASSWORD --repo QFYNAwn/shizuku-extra --body '<key-password>'
 ```
 
-同时确认 fork 的 **Settings → Actions → General** 已允许运行 Actions。
+同时确认仓库的 **Settings → Actions → General** 已允许运行 Actions。
 
 ## 发布 beta
 
-1. 把改动推送到 fork 的**默认分支**（通常是 `master`）。`workflow_dispatch` 工作流必须存在于默认分支，Actions 页面才会出现 **Run workflow** 按钮。
-2. 在 fork 仓库打开 **Actions → Beta release → Run workflow**，填写 tag（必须以 `beta-` 开头，例如 `beta-1`）。
+1. 把改动推送到仓库的**默认分支**（通常是 `master`）。`workflow_dispatch` 工作流必须存在于默认分支，Actions 页面才会出现 **Run workflow** 按钮。
+2. 在仓库打开 **Actions → Beta release → Run workflow**，填写 tag（必须以 `beta-` 开头，例如 `beta-1`）。
 3. 工作流会：
    - 用 beta keystore 构建 `:manager:assembleRelease`；
    - 上传 `shizuku-extra-<tag>.apk` artifact；
@@ -48,13 +50,13 @@ gh secret set BETA_KEY_PASSWORD --repo QFYNAwn/Shizuku --body '<key-password>'
 4. 或使用命令行触发：
 
 ```bash
-gh workflow run beta-release.yml --repo QFYNAwn/Shizuku --ref master -f tag=beta-1
-gh run watch --repo QFYNAwn/Shizuku
+gh workflow run beta-release.yml --repo QFYNAwn/shizuku-extra --ref master -f tag=beta-1
+gh run watch --repo QFYNAwn/shizuku-extra
 ```
 
 每次发布请使用新的 tag 和新的提交（APK 的 versionCode 来自 git 提交数）。tag 已存在时工作流会直接失败，不会覆盖已有 Release。
 
-普通 push 由 `.github/workflows/app.yml` 负责编译检查；这个工作流在 fork 上不会尝试使用官方的签名 secrets，release 会退回 debug 签名，仅用于验证能编译通过。
+普通 push 由 `.github/workflows/app.yml` 负责编译检查；这个工作流在非上游仓库上不会尝试使用官方的签名 secrets，release 会退回 debug 签名，仅用于验证能编译通过。
 
 ## 安装说明（写给测试者）
 

@@ -49,32 +49,19 @@ class LiquidGlassBackgroundDrawable(private val context: Context) : Drawable() {
     }
     private val blobPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG)
 
-    private val blobColors: List<Int> = run {
-        val primary = LiquidGlassStyle.color(
-            context,
-            com.google.android.material.R.attr.colorPrimary,
-            Color.rgb(63, 81, 181)
-        )
-        val secondary = LiquidGlassStyle.color(
-            context,
-            com.google.android.material.R.attr.colorSecondary,
-            Color.rgb(0, 150, 136)
-        )
-        val tertiary = LiquidGlassStyle.color(
-            context,
-            com.google.android.material.R.attr.colorTertiary,
-            Color.rgb(121, 85, 72)
-        )
-        val mixed = LiquidGlassStyle.blend(primary, secondary, 0.5f)
-        listOf(primary, secondary, tertiary, mixed).map {
-            LiquidGlassStyle.makeVisible(it, baseColor, night)
-        }
+    private val blobColors: List<Int> = listOf(
+        Color.rgb(76, 124, 255),
+        Color.rgb(0, 201, 210),
+        Color.rgb(255, 111, 165),
+        Color.rgb(139, 108, 255)
+    ).map {
+        LiquidGlassStyle.makeVisible(it, baseColor, night)
     }
 
     private val blobs: List<Blob> = listOf(
         Blob(
             color = blobColors[0],
-            alpha = 0.34f,
+            alpha = 0.40f,
             centerX = 0.14f,
             centerY = 0.18f,
             amplitudeX = 0.20f,
@@ -89,7 +76,7 @@ class LiquidGlassBackgroundDrawable(private val context: Context) : Drawable() {
         ),
         Blob(
             color = blobColors[2],
-            alpha = 0.27f,
+            alpha = 0.32f,
             centerX = 0.86f,
             centerY = 0.16f,
             amplitudeX = 0.16f,
@@ -104,7 +91,7 @@ class LiquidGlassBackgroundDrawable(private val context: Context) : Drawable() {
         ),
         Blob(
             color = blobColors[1],
-            alpha = 0.29f,
+            alpha = 0.34f,
             centerX = 0.22f,
             centerY = 0.86f,
             amplitudeX = 0.20f,
@@ -119,7 +106,7 @@ class LiquidGlassBackgroundDrawable(private val context: Context) : Drawable() {
         ),
         Blob(
             color = blobColors[3],
-            alpha = 0.22f,
+            alpha = 0.28f,
             centerX = 0.82f,
             centerY = 0.84f,
             amplitudeX = 0.14f,
@@ -225,7 +212,7 @@ class LiquidGlassBackgroundDrawable(private val context: Context) : Drawable() {
             0f,
             max(width, height) * 0.85f,
             intArrayOf(
-                LiquidGlassStyle.alpha(Color.WHITE, if (night) 0.10f else 0.20f),
+                LiquidGlassStyle.alpha(Color.WHITE, if (night) 0.08f else 0.12f),
                 LiquidGlassStyle.alpha(Color.WHITE, 0f)
             ),
             floatArrayOf(0f, 1f),
@@ -238,7 +225,7 @@ class LiquidGlassBackgroundDrawable(private val context: Context) : Drawable() {
             height,
             intArrayOf(
                 Color.argb(0, 0, 0, 0),
-                Color.argb(if (night) 44 else 16, 0, 0, 0)
+                Color.argb(if (night) 30 else 8, 0, 0, 0)
             ),
             floatArrayOf(0f, 1f),
             Shader.TileMode.CLAMP

@@ -1,6 +1,6 @@
 # Shizuku Extra
 
-Shizuku Extra is an independently versioned fork of [Shizuku](https://github.com/RikkaApps/Shizuku) that adds UI features such as a toggleable Liquid Glass look with Gaussian backdrop blur (Android 12+) and a built-in command-line terminal with user, ADB, ADB root, and root modes. The app has bottom Home and Terminal tabs; terminal state is kept when switching tabs. It uses its own application id (`io.github.qfynawn.shizukuextra`) and permission namespace, so it can be installed alongside the official Shizuku app. It runs an independent manager/service; apps written against the official Shizuku API continue to use the official app.
+Shizuku Extra is an independently versioned fork of [Shizuku](https://github.com/RikkaApps/Shizuku) that adds UI features such as a toggleable clear Liquid Glass look with Gaussian backdrop blur (Android 12+) and a built-in command-line terminal with user, ADB, ADB root, and root modes. The app has bottom Home and Terminal tabs with a horizontal slide transition; terminal state is kept when switching tabs. It uses its own application id (`io.github.qfynawn.shizukuextra`) and permission namespace, so it can be installed alongside the official Shizuku app. It runs an independent manager/service; apps written against the official Shizuku API continue to use the official app.
 
 ## Background
 

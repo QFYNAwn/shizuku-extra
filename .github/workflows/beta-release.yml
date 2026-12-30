@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag, must contain beta (for example: beta-1 or v0.0.3beta)'
+        description: 'Release tag, must contain beta (for example: beta-1 or v0.0.4beta)'
         required: true
         type: string
 
@@ -29,7 +29,7 @@ jobs:
       - name: Validate tag
         run: |
           if [[ ! "$TAG" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || [[ ! "$TAG" =~ beta ]]; then
-            echo "tag must be a valid git tag containing 'beta' (for example: beta-1 or v0.0.3beta)" >&2
+            echo "tag must be a valid git tag containing 'beta' (for example: beta-1 or v0.0.4beta)" >&2
             exit 1
           fi
           if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null 2>&1; then
@@ -100,9 +100,11 @@ jobs:
             - Type su to switch to root mode
             - No full TTY; top, vi, and other full-screen apps are not supported
           - Bottom navigation with Home and Terminal buttons; terminal state is kept when switching tabs
-          - More transparent liquid glass cards
+          - Clearer, more colorful liquid glass with a transparent card base
+          - Reduced grey fill and grey navigation selection
           - Gaussian backdrop blur behind glass surfaces on Android 12+
-          - Glass bottom navigation; glass terminal surface
+          - Glass bottom navigation; tinted glass terminal surface
+          - Smooth horizontal slide transition between Home and Terminal tabs
           - Independent application id; can be installed alongside official Shizuku
 
           Build commit: ${GITHUB_SHA}

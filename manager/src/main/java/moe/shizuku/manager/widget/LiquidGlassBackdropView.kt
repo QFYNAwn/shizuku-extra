@@ -1,6 +1,8 @@
 package moe.shizuku.manager.widget
 
 import android.content.Context
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.graphics.RenderEffect
 import android.graphics.Shader
 import android.os.Build
@@ -13,7 +15,7 @@ class LiquidGlassBackdropView @JvmOverloads constructor(
     defStyleAttr: Int = 0
 ) : View(context, attrs, defStyleAttr) {
 
-    private val blurRadius = 26f * resources.displayMetrics.density
+    private val blurRadius = 18f * resources.displayMetrics.density
     private var drawable: LiquidGlassBackgroundDrawable? = null
 
     fun setGlassEnabled(enabled: Boolean) {
@@ -23,13 +25,17 @@ class LiquidGlassBackdropView @JvmOverloads constructor(
                 drawable = backgroundDrawable
                 background = backgroundDrawable
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    setRenderEffect(
-                        RenderEffect.createBlurEffect(
-                            blurRadius,
-                            blurRadius,
-                            Shader.TileMode.CLAMP
+                    val blur = RenderEffect.createBlurEffect(
+                        blurRadius,
+                        blurRadius,
+                        Shader.TileMode.CLAMP
+                    )
+                    val saturation = RenderEffect.createColorFilterEffect(
+                        ColorMatrixColorFilter(
+                            ColorMatrix().apply { setSaturation(1.45f) }
                         )
                     )
+                    setRenderEffect(RenderEffect.createChainEffect(saturation, blur))
                 }
             }
             visibility = VISIBLE

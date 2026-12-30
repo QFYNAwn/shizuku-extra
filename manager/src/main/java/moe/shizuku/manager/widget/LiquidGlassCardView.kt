@@ -36,6 +36,9 @@ class LiquidGlassCardView @JvmOverloads constructor(
 
     init {
         setWillNotDraw(false)
+        if (ThemeHelper.isLiquidGlassEnabled(context)) {
+            setCardBackgroundColor(Color.TRANSPARENT)
+        }
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -54,8 +57,8 @@ class LiquidGlassCardView @JvmOverloads constructor(
             0f,
             0f,
             height,
-            LiquidGlassStyle.alpha(Color.WHITE, if (night) 0.10f else 0.34f),
-            LiquidGlassStyle.alpha(Color.WHITE, if (night) 0.03f else 0.14f),
+            LiquidGlassStyle.alpha(Color.WHITE, if (night) 0.05f else 0.18f),
+            LiquidGlassStyle.alpha(Color.WHITE, if (night) 0.02f else 0.06f),
             Shader.TileMode.CLAMP
         )
         sheenPaint.shader = LinearGradient(
@@ -63,7 +66,7 @@ class LiquidGlassCardView @JvmOverloads constructor(
             0f,
             width * 0.78f,
             height * 0.55f,
-            LiquidGlassStyle.alpha(Color.WHITE, if (night) 0.08f else 0.16f),
+            LiquidGlassStyle.alpha(Color.WHITE, if (night) 0.05f else 0.10f),
             LiquidGlassStyle.alpha(Color.WHITE, 0f),
             Shader.TileMode.CLAMP
         )
@@ -74,7 +77,7 @@ class LiquidGlassCardView @JvmOverloads constructor(
             height,
             intArrayOf(
                 Color.argb(0, 0, 0, 0),
-                Color.argb(if (night) 24 else 10, 0, 0, 0)
+                Color.argb(if (night) 18 else 6, 0, 0, 0)
             ),
             floatArrayOf(0f, 1f),
             Shader.TileMode.CLAMP

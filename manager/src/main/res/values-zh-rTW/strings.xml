@@ -144,7 +144,7 @@
     <string name="adb_pairing_tutorial_content_network_limation_not_foreground">某些系統 (例如 MIUI) 不允許應用程式在不可見時存取網路，即使應用程式已按標準使用前景服務。請在此類系統上為 Shizuku 停用電池效能最佳化功能。</string>
     <string name="settings_use_system_color">使用系統主題色彩</string>
     <string name="settings_liquid_glass">液態玻璃</string>
-    <string name="settings_liquid_glass_summary">首頁與終端機使用動態半透明玻璃和高斯模糊背景（Beta）</string>
+    <string name="settings_liquid_glass_summary">首頁與終端機使用清透動態玻璃和高斯模糊背景（Beta）</string>
     <string name="adb_pairing_tutorial_content_finish">回到 Shizuku 並啟動 Shizuku。</string>
     <string name="home_app_management_empty">已要求或宣告 Shizuku 的應用程式將顯示在此處。</string>
     <string name="home_adb_is_limited_title">您需要進行額外的步驟</string>

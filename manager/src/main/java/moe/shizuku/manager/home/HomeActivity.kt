@@ -1,5 +1,6 @@
 package moe.shizuku.manager.home
 
+import android.animation.ValueAnimator
 import android.content.DialogInterface
 import android.content.Intent
 import android.graphics.Color
@@ -14,8 +15,8 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
+import android.view.animation.PathInterpolator
 import androidx.activity.OnBackPressedCallback
-import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -47,6 +48,7 @@ abstract class HomeActivity : AppBarActivity() {
         const val TAB_TERMINAL = 1
         const val KEY_CURRENT_TAB = "current_tab"
         const val TAG_TERMINAL = "terminal"
+        const val TAB_ANIMATION_DURATION_MS = 280L
     }
 
     private lateinit var binding: HomeActivityBinding
@@ -66,6 +68,8 @@ abstract class HomeActivity : AppBarActivity() {
 
     private var liquidGlassApplied = false
     private var currentTab = TAB_HOME
+    private var tabTransitionGeneration = 0
+    private val tabInterpolator = PathInterpolator(0.4f, 0f, 0.2f, 1f)
     private val backCallback = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
             if (currentTab == TAB_TERMINAL) {
@@ -130,6 +134,7 @@ abstract class HomeActivity : AppBarActivity() {
     }
 
     override fun onPause() {
+        finishTabTransition()
         binding.liquidGlassBackdrop.stop()
         super.onPause()
     }
@@ -148,9 +153,7 @@ abstract class HomeActivity : AppBarActivity() {
     private fun applyLiquidGlass(enabled: Boolean) {
         binding.liquidGlassBackdrop.setGlassEnabled(enabled)
         if (enabled) {
-            ContextCompat.getColorStateList(this, R.color.home_card_background_color)?.let {
-                binding.bottomNavigation.setCardBackgroundColor(it)
-            }
+            binding.bottomNavigation.setCardBackgroundColor(Color.TRANSPARENT)
         } else {
             binding.bottomNavigation.setCardBackgroundColor(
                 MaterialColors.getColor(
@@ -214,11 +217,16 @@ abstract class HomeActivity : AppBarActivity() {
     }
 
     private fun selectTab(tab: Int, initial: Boolean = false) {
+        val previousTab = currentTab
+        if (!initial && tab == previousTab) {
+            return
+        }
+
+        finishTabTransition()
+
         currentTab = tab
         val terminal = tab == TAB_TERMINAL
 
-        binding.list.visibility = if (terminal) View.GONE else View.VISIBLE
-        binding.terminalContainer.visibility = if (terminal) View.VISIBLE else View.GONE
         if (terminal) {
             ensureTerminalFragment()
         }
@@ -237,6 +245,58 @@ abstract class HomeActivity : AppBarActivity() {
         if (!initial && !terminal) {
             hideKeyboard()
         }
+
+        val width = binding.tabContent.width
+        if (initial || width <= 0 || !animationsEnabled()) {
+            binding.list.animate().cancel()
+            binding.terminalContainer.animate().cancel()
+            binding.list.translationX = 0f
+            binding.terminalContainer.translationX = 0f
+            binding.list.visibility = if (terminal) View.GONE else View.VISIBLE
+            binding.terminalContainer.visibility = if (terminal) View.VISIBLE else View.GONE
+            return
+        }
+
+        val incoming = if (terminal) binding.terminalContainer else binding.list
+        val outgoing = if (terminal) binding.list else binding.terminalContainer
+        incoming.visibility = View.VISIBLE
+        outgoing.visibility = View.VISIBLE
+        incoming.translationX = if (terminal) width.toFloat() else -width.toFloat()
+        outgoing.translationX = 0f
+
+        val generation = tabTransitionGeneration
+        outgoing.animate()
+            .translationX(if (terminal) -width.toFloat() else width.toFloat())
+            .setDuration(TAB_ANIMATION_DURATION_MS)
+            .setInterpolator(tabInterpolator)
+            .start()
+        incoming.animate()
+            .translationX(0f)
+            .setDuration(TAB_ANIMATION_DURATION_MS)
+            .setInterpolator(tabInterpolator)
+            .withEndAction {
+                if (generation == tabTransitionGeneration) {
+                    outgoing.visibility = View.GONE
+                    outgoing.translationX = 0f
+                    incoming.translationX = 0f
+                }
+            }
+            .start()
+    }
+
+    private fun finishTabTransition() {
+        tabTransitionGeneration++
+        binding.list.animate().cancel()
+        binding.terminalContainer.animate().cancel()
+        binding.list.translationX = 0f
+        binding.terminalContainer.translationX = 0f
+        val terminal = currentTab == TAB_TERMINAL
+        binding.list.visibility = if (terminal) View.GONE else View.VISIBLE
+        binding.terminalContainer.visibility = if (terminal) View.VISIBLE else View.GONE
+    }
+
+    private fun animationsEnabled(): Boolean {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.O || ValueAnimator.areAnimatorsEnabled()
     }
 
     private fun ensureTerminalFragment() {

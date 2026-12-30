@@ -4,16 +4,17 @@ import android.app.Activity
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorFilter
 import android.graphics.Matrix
-import android.graphics.drawable.BitmapDrawable
-import android.graphics.drawable.ColorDrawable
+import android.graphics.Paint
+import android.graphics.PixelFormat
+import android.graphics.Rect
 import android.graphics.drawable.Drawable
-import android.graphics.drawable.LayerDrawable
 import android.media.ExifInterface
 import android.net.Uri
 import android.util.TypedValue
-import android.view.Gravity
 import androidx.core.graphics.ColorUtils
 import rikka.core.util.ResourceUtils
 import java.io.File
@@ -83,13 +84,10 @@ object ThemeBackground {
 
     fun applyWindowBackground(activity: Activity) {
         val bitmap = getBitmap(activity) ?: return
-        val image = BitmapDrawable(activity.resources, bitmap).apply {
-            gravity = Gravity.CENTER_CROP
-            setFilterBitmap(true)
-        }
         val night = ResourceUtils.isNightMode(activity.resources.configuration)
-        val scrim = ColorDrawable(windowScrimColor(activity, night))
-        activity.window?.setBackgroundDrawable(LayerDrawable(arrayOf<Drawable>(image, scrim)))
+        activity.window?.setBackgroundDrawable(
+            BackgroundDrawable(bitmap, windowScrimColor(activity, night))
+        )
     }
 
     private fun windowScrimColor(context: Context, night: Boolean): Int {
@@ -262,5 +260,79 @@ object ThemeBackground {
             matrix,
             true
         )
+    }
+
+    private class BackgroundDrawable(
+        private val bitmap: Bitmap,
+        private val scrimColor: Int
+    ) : Drawable() {
+
+        private val imagePaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+            isDither = true
+        }
+        private val scrimPaint = Paint().apply {
+            color = scrimColor
+        }
+
+        override fun draw(canvas: Canvas) {
+            val drawableBounds = bounds
+            if (drawableBounds.isEmpty) return
+
+            val viewWidth = drawableBounds.width().toFloat()
+            val viewHeight = drawableBounds.height().toFloat()
+            val bitmapWidth = bitmap.width.toFloat()
+            val bitmapHeight = bitmap.height.toFloat()
+            if (viewWidth <= 0f || viewHeight <= 0f || bitmapWidth <= 0f || bitmapHeight <= 0f) {
+                return
+            }
+
+            val viewAspect = viewWidth / viewHeight
+            val bitmapAspect = bitmapWidth / bitmapHeight
+            val srcLeft: Float
+            val srcTop: Float
+            val srcRight: Float
+            val srcBottom: Float
+            if (bitmapAspect > viewAspect) {
+                val srcWidth = bitmapHeight * viewAspect
+                srcLeft = (bitmapWidth - srcWidth) / 2f
+                srcRight = srcLeft + srcWidth
+                srcTop = 0f
+                srcBottom = bitmapHeight
+            } else {
+                val srcHeight = bitmapWidth / viewAspect
+                srcLeft = 0f
+                srcRight = bitmapWidth
+                srcTop = (bitmapHeight - srcHeight) / 2f
+                srcBottom = srcTop + srcHeight
+            }
+
+            val src = Rect(
+                srcLeft.roundToInt(),
+                srcTop.roundToInt(),
+                srcRight.roundToInt(),
+                srcBottom.roundToInt()
+            )
+            canvas.drawBitmap(bitmap, src, drawableBounds, imagePaint)
+            canvas.drawRect(drawableBounds, scrimPaint)
+        }
+
+        override fun setAlpha(alpha: Int) {
+            val value = alpha.coerceIn(0, 255)
+            imagePaint.alpha = value
+            scrimPaint.alpha = (Color.alpha(scrimColor) * value / 255).coerceIn(0, 255)
+        }
+
+        override fun setColorFilter(colorFilter: ColorFilter?) {
+            imagePaint.colorFilter = colorFilter
+            scrimPaint.colorFilter = colorFilter
+        }
+
+        override fun getColorFilter(): ColorFilter? {
+            return imagePaint.colorFilter
+        }
+
+        override fun getOpacity(): Int {
+            return PixelFormat.TRANSLUCENT
+        }
     }
 }

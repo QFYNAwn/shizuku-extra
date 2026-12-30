@@ -17,6 +17,8 @@ import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.ShizukuSettings.KEEP_START_ON_BOOT
 import moe.shizuku.manager.app.ThemeHelper
 import moe.shizuku.manager.app.ThemeHelper.KEY_BLACK_NIGHT_THEME
+import moe.shizuku.manager.app.ThemeHelper.KEY_CUSTOM_THEME
+import moe.shizuku.manager.app.ThemeHelper.KEY_CUSTOM_THEME_COLOR
 import moe.shizuku.manager.app.ThemeHelper.KEY_USE_SYSTEM_COLOR
 import moe.shizuku.manager.ktx.isComponentEnabled
 import moe.shizuku.manager.ktx.setComponentEnabled
@@ -43,6 +45,8 @@ class SettingsFragment : PreferenceFragmentCompat() {
     private lateinit var translationPreference: Preference
     private lateinit var translationContributorsPreference: Preference
     private lateinit var useSystemColorPreference: TwoStatePreference
+    private lateinit var customThemePreference: TwoStatePreference
+    private lateinit var customThemeColorPreference: Preference
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         val context = requireContext()
@@ -60,6 +64,8 @@ class SettingsFragment : PreferenceFragmentCompat() {
         translationPreference = findPreference("translation")!!
         translationContributorsPreference = findPreference("translation_contributors")!!
         useSystemColorPreference = findPreference(KEY_USE_SYSTEM_COLOR)!!
+        customThemePreference = findPreference(KEY_CUSTOM_THEME)!!
+        customThemeColorPreference = findPreference(KEY_CUSTOM_THEME_COLOR)!!
 
         val componentName = ComponentName(context.packageName, BootCompleteReceiver::class.java.name)
 
@@ -125,6 +131,51 @@ class SettingsFragment : PreferenceFragmentCompat() {
             useSystemColorPreference.isVisible = false
         }
 
+        if (ThemeHelper.isCustomThemeAvailable()) {
+            val customThemeEnabled = ThemeHelper.isCustomThemeEnabled()
+            customThemePreference.isChecked = customThemeEnabled
+            customThemePreference.onPreferenceChangeListener =
+                Preference.OnPreferenceChangeListener { _: Preference?, value: Any? ->
+                    if (value is Boolean) {
+                        ThemeHelper.setCustomThemeEnabled(context, value)
+                        if (value) {
+                            ThemeHelper.setUseSystemColor(context, false)
+                        }
+                        activity?.recreate()
+                        true
+                    } else false
+                }
+
+            updateCustomThemeColorSummary(customThemeColorPreference, context)
+            customThemeColorPreference.setOnPreferenceClickListener {
+                ThemeColorDialogFragment.newInstance(ThemeHelper.getCustomThemeColor(context))
+                    .show(childFragmentManager, "theme_color")
+                true
+            }
+            childFragmentManager.setFragmentResultListener(
+                ThemeColorDialogFragment.RESULT_KEY,
+                this
+            ) { _, result ->
+                val color = result.getInt(ThemeColorDialogFragment.EXTRA_COLOR)
+                ThemeHelper.setCustomThemeColor(context, color)
+                ThemeHelper.setCustomThemeEnabled(context, true)
+                ThemeHelper.setUseSystemColor(context, false)
+                activity?.recreate()
+            }
+
+            if (customThemeEnabled) {
+                useSystemColorPreference.isChecked = false
+                useSystemColorPreference.isEnabled = false
+                ThemeHelper.setUseSystemColor(context, false)
+            } else {
+                useSystemColorPreference.isEnabled = true
+            }
+        } else {
+            customThemePreference.isVisible = false
+            customThemeColorPreference.isVisible = false
+        }
+        useSystemColorPreference.isChecked = ThemeHelper.isUsingSystemColor()
+
         translationPreference.summary =
             context.getString(R.string.settings_translation_summary, context.getString(R.string.app_name))
         translationPreference.setOnPreferenceClickListener {
@@ -138,6 +189,14 @@ class SettingsFragment : PreferenceFragmentCompat() {
         } else {
             translationContributorsPreference.isVisible = false
         }
+    }
+
+    private fun updateCustomThemeColorSummary(preference: Preference, context: Context) {
+        val color = ThemeHelper.getCustomThemeColor(context)
+        preference.summary = context.getString(
+            R.string.settings_custom_theme_color_summary,
+            String.format(Locale.US, "#%06X", color and 0xFFFFFF)
+        )
     }
 
     override fun onCreateRecyclerView(

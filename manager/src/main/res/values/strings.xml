@@ -134,6 +134,18 @@ With %1$s, in any terminal app, you can connect to and interact with the shell r
     <string name="settings_use_system_color">Use system theme color</string>
     <string name="settings_liquid_glass">Liquid glass</string>
     <string name="settings_liquid_glass_summary">Clear animated glass with backdrop blur on the home tabs (beta)</string>
+    <string name="settings_custom_theme">Custom theme</string>
+    <string name="settings_custom_theme_summary">Generate a full Material color scheme from your own theme color (Android 12+)</string>
+    <string name="settings_custom_theme_color">Theme color</string>
+    <string name="settings_custom_theme_color_summary">Current color: %1$s</string>
+    <string name="custom_theme_color_dialog_title">Choose theme color</string>
+    <string name="custom_theme_color_description">Pick a seed color. The system generates a full Material color scheme from it.</string>
+    <string name="custom_theme_hue">Hue</string>
+    <string name="custom_theme_saturation">Saturation</string>
+    <string name="custom_theme_brightness">Brightness</string>
+    <string name="custom_theme_hue_value">%1$d°</string>
+    <string name="custom_theme_percent_value">%1$d%%</string>
+    <string name="custom_theme_apply">Apply</string>
 
     <!-- About -->
     <string name="action_about">About</string>

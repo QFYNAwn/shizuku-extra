@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag, must contain beta (for example: beta-1 or v0.0.4beta)'
+        description: 'Release tag, must contain beta (for example: beta-1 or v0.0.5beta)'
         required: true
         type: string
 
@@ -29,7 +29,7 @@ jobs:
       - name: Validate tag
         run: |
           if [[ ! "$TAG" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || [[ ! "$TAG" =~ beta ]]; then
-            echo "tag must be a valid git tag containing 'beta' (for example: beta-1 or v0.0.4beta)" >&2
+            echo "tag must be a valid git tag containing 'beta' (for example: beta-1 or v0.0.5beta)" >&2
             exit 1
           fi
           if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null 2>&1; then
@@ -105,6 +105,8 @@ jobs:
           - Gaussian backdrop blur behind glass surfaces on Android 12+
           - Glass bottom navigation; tinted glass terminal surface
           - Smooth horizontal slide transition between Home and Terminal tabs
+          - Custom theme color: pick an accent color and generate a full Material color scheme (Android 12+)
+          - Custom theme overrides system theme color; the system theme color switch is disabled while active
           - Independent application id; can be installed alongside official Shizuku
 
           Build commit: ${GITHUB_SHA}

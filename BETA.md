@@ -42,7 +42,7 @@ gh secret set BETA_KEY_PASSWORD --repo QFYNAwn/shizuku-extra --body '<key-passwo
 ## 发布 beta
 
 1. 把改动推送到仓库的**默认分支**（通常是 `master`）。`workflow_dispatch` 工作流必须存在于默认分支，Actions 页面才会出现 **Run workflow** 按钮。
-2. 在仓库打开 **Actions → Beta release → Run workflow**，填写 tag（必须包含 `beta`，例如 `beta-1` 或 `v0.0.4beta`）。
+2. 在仓库打开 **Actions → Beta release → Run workflow**，填写 tag（必须包含 `beta`，例如 `beta-1` 或 `v0.0.5beta`）。
 3. 工作流会：
    - 用 beta keystore 构建 `:manager:assembleRelease`；
    - 上传 `shizuku-extra-<tag>.apk` artifact；
@@ -50,13 +50,13 @@ gh secret set BETA_KEY_PASSWORD --repo QFYNAwn/shizuku-extra --body '<key-passwo
 4. 或使用命令行触发：
 
 ```bash
-gh workflow run beta-release.yml --repo QFYNAwn/shizuku-extra --ref master -f tag=v0.0.4beta
+gh workflow run beta-release.yml --repo QFYNAwn/shizuku-extra --ref master -f tag=v0.0.5beta
 gh run watch --repo QFYNAwn/shizuku-extra
 ```
 
 每次发布请使用新的 tag 和新的提交（APK 的 versionCode 来自 git 提交数）。tag 已存在时工作流会直接失败，不会覆盖已有 Release。
 
-应用的显示版本在根目录 `build.gradle` 的 `versionName` 中维护，当前为 `v0.0.4beta`；`versionCode` 保持递增，便于覆盖安装之前的 beta。
+应用的显示版本在根目录 `build.gradle` 的 `versionName` 中维护，当前为 `v0.0.5beta`；`versionCode` 保持递增，便于覆盖安装之前的 beta。
 
 普通 push 由 `.github/workflows/app.yml` 负责编译检查；这个工作流在非上游仓库上不会尝试使用官方的签名 secrets，release 会退回 debug 签名，仅用于验证能编译通过。
 
@@ -67,6 +67,8 @@ gh run watch --repo QFYNAwn/shizuku-extra
 - 底部现在是 **首页 / 终端** 两个按钮；终端已从首页卡片移到底部导航，切换时终端会话保持，页面使用横向滑动过渡。
 - 进入 **设置 → 界面外观 → 液态玻璃** 打开效果；首页、终端和底部导航会使用液态玻璃，其他界面保持原样。
 - 液态玻璃更清透：去掉卡片底部的灰色覆盖，降低白色填充，背景改用更明亮的极光色并增加实时高斯模糊（Android 12 及以上；旧系统保留颜色和半透明效果）。
+- 自定义主题：在 **设置 → 界面外观 → 自定义主题** 开启，或直接点“主题色”选择任意颜色。系统会按所选颜色生成整套 Material 浅色/深色配色；启用后“使用系统主题颜色”会自动关闭并暂时禁用。
+- 自定义主题依赖 Android 12+ 的动态颜色能力，旧系统不显示该选项；更改主题色后界面会自动重建以应用新配色。
 - 终端：普通用户 / ADB / ADB root / Root 四个模式。默认模式按 Shizuku Extra 服务的启动身份选择；服务未运行时默认普通用户。输入 `su` 切换到 root 模式（没有 root 权限时会提示失败）。
 - 终端是逐条命令的命令行控制台，没有完整 TTY，`top`、`vi` 等全屏程序不可用。
 - 液态玻璃的模糊作用于流动背景层；卡片、底部导航和终端表面透出模糊后的清透背景。

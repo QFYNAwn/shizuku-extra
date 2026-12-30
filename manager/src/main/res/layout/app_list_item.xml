@@ -41,7 +41,7 @@
             android:layout_height="wrap_content"
             android:textAppearance="?textAppearanceBodyMedium"
             android:layout_marginTop="2sp"
-            android:textColor="?textColorOnSurfaceHighEmphasis"
+            android:textColor="?colorOnSurface"
             android:textSize="14sp"
             tools:text="moe.shizuku.manager" />
 

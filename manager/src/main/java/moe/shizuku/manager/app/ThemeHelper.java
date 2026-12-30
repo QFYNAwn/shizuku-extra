@@ -61,10 +61,6 @@ public class ThemeHelper {
         ShizukuSettings.getPreferences().edit().putBoolean(KEY_CUSTOM_THEME, enabled).apply();
     }
 
-    public static void setUseSystemColor(Context context, boolean enabled) {
-        ShizukuSettings.getPreferences().edit().putBoolean(KEY_USE_SYSTEM_COLOR, enabled).apply();
-    }
-
     public static boolean isLiquidGlassEnabled(Context context) {
         return ShizukuSettings.getPreferences().getBoolean(KEY_LIQUID_GLASS, false);
     }

@@ -131,16 +131,14 @@ class SettingsFragment : PreferenceFragmentCompat() {
             useSystemColorPreference.isVisible = false
         }
 
+        var customThemeEnabled = false
         if (ThemeHelper.isCustomThemeAvailable()) {
-            val customThemeEnabled = ThemeHelper.isCustomThemeEnabled()
+            customThemeEnabled = ThemeHelper.isCustomThemeEnabled()
             customThemePreference.isChecked = customThemeEnabled
             customThemePreference.onPreferenceChangeListener =
                 Preference.OnPreferenceChangeListener { _: Preference?, value: Any? ->
                     if (value is Boolean) {
                         ThemeHelper.setCustomThemeEnabled(context, value)
-                        if (value) {
-                            ThemeHelper.setUseSystemColor(context, false)
-                        }
                         activity?.recreate()
                         true
                     } else false
@@ -159,22 +157,18 @@ class SettingsFragment : PreferenceFragmentCompat() {
                 val color = result.getInt(ThemeColorDialogFragment.EXTRA_COLOR)
                 ThemeHelper.setCustomThemeColor(context, color)
                 ThemeHelper.setCustomThemeEnabled(context, true)
-                ThemeHelper.setUseSystemColor(context, false)
                 activity?.recreate()
-            }
-
-            if (customThemeEnabled) {
-                useSystemColorPreference.isChecked = false
-                useSystemColorPreference.isEnabled = false
-                ThemeHelper.setUseSystemColor(context, false)
-            } else {
-                useSystemColorPreference.isEnabled = true
             }
         } else {
             customThemePreference.isVisible = false
             customThemeColorPreference.isVisible = false
         }
-        useSystemColorPreference.isChecked = ThemeHelper.isUsingSystemColor()
+        if (customThemeEnabled) {
+            useSystemColorPreference.isVisible = false
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            useSystemColorPreference.isVisible = true
+            useSystemColorPreference.isChecked = ThemeHelper.isUsingSystemColor()
+        }
 
         translationPreference.summary =
             context.getString(R.string.settings_translation_summary, context.getString(R.string.app_name))

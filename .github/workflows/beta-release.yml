@@ -106,7 +106,7 @@ jobs:
           - Glass bottom navigation; tinted glass terminal surface
           - Smooth horizontal slide transition between Home and Terminal tabs
           - Custom theme color: pick an accent color and generate a full Material color scheme (Android 12+)
-          - Custom theme overrides system theme color; the system theme color switch is disabled while active
+          - Custom theme overrides system theme color; the system theme color option is hidden while active and restored when custom is disabled
           - Independent application id; can be installed alongside official Shizuku
 
           Build commit: ${GITHUB_SHA}

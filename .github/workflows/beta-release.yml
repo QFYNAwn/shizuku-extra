@@ -94,15 +94,16 @@ jobs:
           Beta changes:
           - Liquid glass visual effect on the home screen
           - Toggle: Settings -> Appearance -> Liquid glass
+          - Independent application id; can be installed alongside official Shizuku
           - Other screens are unchanged
 
           Build commit: ${GITHUB_SHA}
 
           Install:
-          This beta is signed with a key different from the official Shizuku app,
-          so it cannot be installed as an update over the official app.
-          Uninstall the official Shizuku manager first, then install this APK and
-          start the Shizuku service again.
+          This beta uses its own application id and signing key, so it can be
+          installed alongside the official Shizuku app.
+          Shizuku Extra is an independent manager/service; apps already integrated
+          with official Shizuku keep using the official app.
           EOF
           gh release create "$TAG" "shizuku-extra-${TAG}.apk" \
             --target "$GITHUB_SHA" \

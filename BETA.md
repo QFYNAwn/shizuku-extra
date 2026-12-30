@@ -1,6 +1,6 @@
 # Shizuku Extra Beta
 
-此仓库是从 RikkaApps/Shizuku 迁移过来的独立私有仓库，不再处于 GitHub fork network 中。
+此仓库是从 RikkaApps/Shizuku 迁移过来的独立私有仓库，不再处于 GitHub fork network 中。应用使用独立包名 `io.github.qfynawn.shizukuextra` 和独立权限命名空间。
 
 这个仓库的 beta 测试包由 `.github/workflows/beta-release.yml` 构建并发布到 GitHub Releases（预发布）。私有仓库的 Releases 只有协作者可见；给测试者安装包时，可以直接发 APK，或临时加为协作者。
 
@@ -62,7 +62,7 @@ gh run watch --repo QFYNAwn/shizuku-extra
 
 ## 安装说明（写给测试者）
 
-- beta 使用新签名，和官方 Shizuku **签名不同**，不能覆盖安装。请先卸载官方 Shizuku 管理器，再安装 beta APK，然后重新启动 Shizuku 服务。
-- Beta 包名仍为 `moe.shizuku.privileged.api`，所以设备上只能保留官方版或 beta 版之一。
+- beta 使用独立包名 `io.github.qfynawn.shizukuextra` 和独立签名，**可以和官方 Shizuku 同时安装**，不需要卸载官方版。
+- Shizuku Extra 是独立的管理器和服务；已经接入官方 Shizuku 的应用仍只会连接官方 Shizuku。
 - 进入 **设置 → 界面外观 → 液态玻璃** 打开效果；默认关闭，只影响首页，其他界面保持原样。
 - 当前液态玻璃是“流动背景 + 半透明玻璃表面 + 高光/描边”的视觉效果，不是真正的实时背景模糊。

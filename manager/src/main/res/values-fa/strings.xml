@@ -126,7 +126,7 @@
     <string name="notification_adb_pairing_failed_title">مرتبط سازی انجام نشد</string>
     <string name="notification_adb_pairing_retry">سعی مجدد</string>
     <!-- Permission related, appears in system permission UI -->
-    <string name="permission_group_label" translatable="false">Shizuku</string>
+    <string name="permission_group_label" translatable="false">Shizuku Extra</string>
     <string name="permission_group_description" translatable="false">@string/permission_label</string>
     <string name="permission_label">دسترسی Shizuku</string>
     <string name="permission_description">به برنامه اجازه دهید از Shizuku استفاده کند.</string>

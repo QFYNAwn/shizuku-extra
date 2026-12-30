@@ -26,6 +26,8 @@ class TerminalFragment : Fragment() {
     private var busy = false
     private var active = false
     private var sessionStarted = false
+    private var manualMode = false
+    private var pendingModeSync = false
     private var updatingChips = false
     private var scrollPending = false
     private var commandId = 0
@@ -49,6 +51,8 @@ class TerminalFragment : Fragment() {
         busy = false
         commandId = 0
         currentMode = TerminalMode.USER
+        manualMode = false
+        pendingModeSync = false
 
         setupModeChips()
         setupInput()
@@ -76,7 +80,12 @@ class TerminalFragment : Fragment() {
         if (sessionStarted) {
             return
         }
+        modeInfo = TerminalModeInfo.detect()
+        if (!manualMode) {
+            currentMode = modeInfo.defaultMode
+        }
         sessionStarted = true
+        updateChips()
 
         if (!startSession(currentMode, modeInfo) && currentMode != TerminalMode.USER) {
             currentMode = TerminalMode.USER
@@ -102,7 +111,29 @@ class TerminalFragment : Fragment() {
             return
         }
         modeInfo = TerminalModeInfo.detect()
+        if (!sessionStarted) {
+            if (!manualMode) {
+                currentMode = modeInfo.defaultMode
+            }
+            updateChips()
+            return
+        }
         updateChips()
+        if (busy) {
+            pendingModeSync = true
+            return
+        }
+
+        var target = currentMode
+        if (!manualMode) {
+            target = modeInfo.defaultMode
+        } else if (!modeInfo.isAvailable(currentMode)) {
+            target = modeInfo.defaultMode
+            manualMode = false
+        }
+        if (target != currentMode) {
+            switchMode(target)
+        }
     }
 
     private fun setupModeChips() {
@@ -110,7 +141,7 @@ class TerminalFragment : Fragment() {
             if (!updatingChips) {
                 val mode = modeForChip(checkedId)
                 if (mode != null && mode != currentMode) {
-                    switchMode(mode)
+                    switchMode(mode, manual = true)
                 }
             }
         }
@@ -219,7 +250,7 @@ class TerminalFragment : Fragment() {
         }
     }
 
-    private fun switchMode(mode: TerminalMode) {
+    private fun switchMode(mode: TerminalMode, manual: Boolean = false) {
         val info = TerminalModeInfo.detect()
         modeInfo = info
 
@@ -234,6 +265,7 @@ class TerminalFragment : Fragment() {
 
         val previous = currentMode
         currentMode = mode
+        manualMode = manual
         updateChips()
 
         if (!startSession(mode, info)) {
@@ -314,7 +346,7 @@ class TerminalFragment : Fragment() {
             return
         }
 
-        switchMode(TerminalMode.ROOT)
+        switchMode(TerminalMode.ROOT, manual = true)
     }
 
     private fun runCommand(command: String) {
@@ -340,7 +372,16 @@ class TerminalFragment : Fragment() {
     private fun onCommandFinishedInternal() {
         busy = false
         updateBusyUi()
-        appendPrompt()
+        if (pendingModeSync) {
+            pendingModeSync = false
+            val previousMode = currentMode
+            refreshModeInfo()
+            if (currentMode == previousMode) {
+                appendPrompt()
+            }
+        } else {
+            appendPrompt()
+        }
     }
 
     private fun onSessionClosedInternal() {
@@ -348,6 +389,10 @@ class TerminalFragment : Fragment() {
         busy = false
         updateBusyUi()
         appendOutputLine(getString(R.string.terminal_shell_exited))
+        if (pendingModeSync) {
+            pendingModeSync = false
+            refreshModeInfo()
+        }
     }
 
     private fun echoCommand(command: String) {

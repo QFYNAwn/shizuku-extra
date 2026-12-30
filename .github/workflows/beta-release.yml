@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag, must contain beta (for example: beta-1 or v0.0.6beta)'
+        description: 'Release tag, must contain beta (for example: beta-1 or v0.0.7beta)'
         required: true
         type: string
 
@@ -29,7 +29,7 @@ jobs:
       - name: Validate tag
         run: |
           if [[ ! "$TAG" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || [[ ! "$TAG" =~ beta ]]; then
-            echo "tag must be a valid git tag containing 'beta' (for example: beta-1 or v0.0.6beta)" >&2
+            echo "tag must be a valid git tag containing 'beta' (for example: beta-1 or v0.0.7beta)" >&2
             exit 1
           fi
           if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null 2>&1; then
@@ -108,6 +108,7 @@ jobs:
           - Custom theme color: pick an accent color and generate a full Material color scheme (Android 12+)
           - Custom theme overrides system theme color; the system theme color option is hidden while active and restored when custom is disabled
           - Custom background image: pick an image, center-cropped behind the app; it is blurred under liquid glass and can be removed
+          - Terminal defaults to ADB root when Shizuku Extra is started with root and follows service identity changes; su still switches to Root
           - Independent application id; can be installed alongside official Shizuku
 
           Build commit: ${GITHUB_SHA}

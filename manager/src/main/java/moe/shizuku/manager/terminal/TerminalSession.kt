@@ -140,17 +140,26 @@ internal class TerminalSession private constructor(
                 TerminalMode.ADB -> openRemote(listener)
                 TerminalMode.ADB_ROOT -> openRemote(listener)
                 TerminalMode.ROOT -> {
-                    if (info.serviceRoot) {
+                    var lastError: Throwable? = null
+                    if (EnvironmentUtils.isRooted()) {
                         try {
-                            return openRemote(listener)
-                        } catch (_: Throwable) {
+                            return openLocal("su", listener)
+                        } catch (t: Throwable) {
+                            lastError = t
                         }
                     }
 
-                    if (!EnvironmentUtils.isRooted()) {
-                        throw IOException("su not found")
+                    if (info.serviceRoot) {
+                        try {
+                            return openRemote(listener)
+                        } catch (t: Throwable) {
+                            if (lastError == null) {
+                                lastError = t
+                            }
+                        }
                     }
-                    openLocal("su", listener)
+
+                    throw lastError ?: IOException("su not found")
                 }
             }
         }

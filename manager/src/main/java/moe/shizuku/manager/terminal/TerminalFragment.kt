@@ -264,11 +264,13 @@ class TerminalFragment : Fragment() {
         }
 
         val previous = currentMode
+        val previousManualMode = manualMode
         currentMode = mode
         manualMode = manual
         updateChips()
 
         if (!startSession(mode, info)) {
+            manualMode = previousManualMode
             if (previous != mode && info.isAvailable(previous)) {
                 currentMode = previous
                 updateChips()

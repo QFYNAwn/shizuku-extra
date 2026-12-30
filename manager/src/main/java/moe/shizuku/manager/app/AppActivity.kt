@@ -43,6 +43,7 @@ abstract class AppActivity : MaterialActivity() {
         if (ThemeHelper.isCustomThemeEnabled(this)) {
             key += "custom:" + ThemeHelper.getCustomThemeColor(this)
         }
+        key += "background:" + ThemeBackground.signature(this)
         return key
     }
 

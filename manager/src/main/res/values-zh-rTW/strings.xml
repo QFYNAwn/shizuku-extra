@@ -149,6 +149,12 @@
     <string name="settings_custom_theme_summary">使用自己的主題色產生整套 Material 配色（Android 12+）</string>
     <string name="settings_custom_theme_color">主題色</string>
     <string name="settings_custom_theme_color_summary">目前顏色：%1$s</string>
+    <string name="settings_theme_background">背景圖片</string>
+    <string name="settings_theme_background_summary">使用自訂圖片作為應用程式背景</string>
+    <string name="settings_theme_background_set">已設定自訂背景圖片，點擊更換</string>
+    <string name="settings_theme_background_remove">移除背景圖片</string>
+    <string name="settings_theme_background_importing">正在匯入圖片…</string>
+    <string name="settings_theme_background_failed">無法匯入圖片</string>
     <string name="custom_theme_color_dialog_title">選擇主題色</string>
     <string name="custom_theme_color_description">選擇種子顏色，系統會據此產生整套 Material 配色。</string>
     <string name="custom_theme_hue">色相</string>

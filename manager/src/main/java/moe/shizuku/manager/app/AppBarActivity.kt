@@ -29,6 +29,7 @@ abstract class AppBarActivity : AppActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ThemeBackground.applyWindowBackground(this)
         super.setContentView(getLayoutId())
 
         setSupportActionBar(toolbar)

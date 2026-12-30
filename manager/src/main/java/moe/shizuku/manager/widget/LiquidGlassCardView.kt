@@ -8,7 +8,10 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
 import android.util.AttributeSet
+import androidx.core.graphics.ColorUtils
 import com.google.android.material.card.MaterialCardView
+import com.google.android.material.color.MaterialColors
+import moe.shizuku.manager.app.ThemeBackground
 import moe.shizuku.manager.app.ThemeHelper
 
 class LiquidGlassCardView @JvmOverloads constructor(
@@ -19,6 +22,7 @@ class LiquidGlassCardView @JvmOverloads constructor(
 
     private val density = resources.displayMetrics.density
     private val night = LiquidGlassStyle.isNight(context)
+    private val hasBackgroundImage = ThemeBackground.hasBackground(context)
     private val rect = RectF()
     private val borderRect = RectF()
 
@@ -38,6 +42,20 @@ class LiquidGlassCardView @JvmOverloads constructor(
         setWillNotDraw(false)
         if (ThemeHelper.isLiquidGlassEnabled(context)) {
             setCardBackgroundColor(Color.TRANSPARENT)
+        } else if (hasBackgroundImage) {
+            val fallback = LiquidGlassStyle.color(
+                context,
+                android.R.attr.colorBackground,
+                if (night) Color.BLACK else Color.WHITE
+            )
+            val surface = MaterialColors.getColor(
+                context,
+                com.google.android.material.R.attr.colorSurfaceContainer,
+                fallback
+            )
+            setCardBackgroundColor(
+                ColorUtils.setAlphaComponent(surface, if (night) 0xE6 else 0xE0)
+            )
         }
     }
 
@@ -51,14 +69,24 @@ class LiquidGlassCardView @JvmOverloads constructor(
     private fun buildShaders(w: Int, h: Int) {
         val width = w.toFloat()
         val height = h.toFloat()
+        val fillTopAlpha = when {
+            hasBackgroundImage -> if (night) 0.08f else 0.26f
+            night -> 0.05f
+            else -> 0.18f
+        }
+        val fillBottomAlpha = when {
+            hasBackgroundImage -> if (night) 0.03f else 0.10f
+            night -> 0.02f
+            else -> 0.06f
+        }
 
         fillPaint.shader = LinearGradient(
             0f,
             0f,
             0f,
             height,
-            LiquidGlassStyle.alpha(Color.WHITE, if (night) 0.05f else 0.18f),
-            LiquidGlassStyle.alpha(Color.WHITE, if (night) 0.02f else 0.06f),
+            LiquidGlassStyle.alpha(Color.WHITE, fillTopAlpha),
+            LiquidGlassStyle.alpha(Color.WHITE, fillBottomAlpha),
             Shader.TileMode.CLAMP
         )
         sheenPaint.shader = LinearGradient(

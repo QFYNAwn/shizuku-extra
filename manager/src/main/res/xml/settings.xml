@@ -58,6 +58,16 @@
             android:persistent="false"
             android:title="@string/settings_custom_theme_color" />
 
+        <Preference
+            android:key="theme_background_image"
+            android:persistent="false"
+            android:title="@string/settings_theme_background" />
+
+        <Preference
+            android:key="theme_background_remove"
+            android:persistent="false"
+            android:title="@string/settings_theme_background_remove" />
+
         <rikka.material.preference.MaterialSwitchPreference
             android:defaultValue="true"
             android:key="use_system_color"

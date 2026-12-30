@@ -2,6 +2,7 @@ package moe.shizuku.manager.widget
 
 import android.animation.ValueAnimator
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorFilter
@@ -17,16 +18,20 @@ import android.os.Build
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.animation.LinearInterpolator
+import moe.shizuku.manager.app.ThemeBackground
 import moe.shizuku.manager.app.ThemeHelper
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 class LiquidGlassBackgroundDrawable(private val context: Context) : Drawable() {
 
     private val night: Boolean = LiquidGlassStyle.isNight(context)
+    private val backgroundBitmap: Bitmap? = ThemeBackground.getBitmap(context)
+    private val imageScrimAlpha: Float = if (night) 0.64f else 0.52f
     private val baseColor: Int = LiquidGlassStyle.color(
         context,
         android.R.attr.colorBackground,
@@ -48,6 +53,9 @@ class LiquidGlassBackgroundDrawable(private val context: Context) : Drawable() {
         color = Color.TRANSPARENT
     }
     private val blobPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG)
+    private val imagePaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+        isDither = true
+    }
 
     private val blobColors: List<Int> = listOf(
         Color.rgb(76, 124, 255),
@@ -244,18 +252,65 @@ class LiquidGlassBackgroundDrawable(private val context: Context) : Drawable() {
         val height = bottom - top
         val size = min(width, height)
 
-        basePaint.alpha = drawableAlpha
+        val image = backgroundBitmap
+        if (image != null) {
+            imagePaint.alpha = drawableAlpha
+            drawBackgroundImage(canvas, image, drawableBounds)
+            basePaint.alpha = (imageScrimAlpha * drawableAlpha).toInt().coerceIn(0, 255)
+        } else {
+            basePaint.alpha = drawableAlpha
+        }
         highlightPaint.alpha = drawableAlpha
         shadePaint.alpha = drawableAlpha
 
         canvas.drawRect(left, top, right, bottom, basePaint)
         canvas.drawRect(left, top, right, bottom, highlightPaint)
 
-        blobs.forEach { blob ->
-            drawBlob(canvas, blob, left, top, width, height, size)
+        if (image == null) {
+            blobs.forEach { blob ->
+                drawBlob(canvas, blob, left, top, width, height, size)
+            }
         }
 
         canvas.drawRect(left, top, right, bottom, shadePaint)
+    }
+
+    private fun drawBackgroundImage(canvas: Canvas, bitmap: Bitmap, bounds: Rect) {
+        val viewWidth = bounds.width().toFloat()
+        val viewHeight = bounds.height().toFloat()
+        val bitmapWidth = bitmap.width.toFloat()
+        val bitmapHeight = bitmap.height.toFloat()
+        if (viewWidth <= 0f || viewHeight <= 0f || bitmapWidth <= 0f || bitmapHeight <= 0f) {
+            return
+        }
+
+        val viewAspect = viewWidth / viewHeight
+        val bitmapAspect = bitmapWidth / bitmapHeight
+        val srcLeft: Float
+        val srcTop: Float
+        val srcRight: Float
+        val srcBottom: Float
+        if (bitmapAspect > viewAspect) {
+            val srcWidth = bitmapHeight * viewAspect
+            srcLeft = (bitmapWidth - srcWidth) / 2f
+            srcRight = srcLeft + srcWidth
+            srcTop = 0f
+            srcBottom = bitmapHeight
+        } else {
+            val srcHeight = bitmapWidth / viewAspect
+            srcLeft = 0f
+            srcRight = bitmapWidth
+            srcTop = (bitmapHeight - srcHeight) / 2f
+            srcBottom = srcTop + srcHeight
+        }
+
+        val src = Rect(
+            srcLeft.roundToInt(),
+            srcTop.roundToInt(),
+            srcRight.roundToInt(),
+            srcBottom.roundToInt()
+        )
+        canvas.drawBitmap(bitmap, src, bounds, imagePaint)
     }
 
     private fun drawBlob(

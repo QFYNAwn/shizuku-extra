@@ -2,6 +2,7 @@ package moe.shizuku.manager.settings
 
 import android.content.ComponentName
 import android.content.Context
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.text.TextUtils
@@ -9,12 +10,19 @@ import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.preference.*
 import androidx.recyclerview.widget.RecyclerView
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.ShizukuSettings.KEEP_START_ON_BOOT
+import moe.shizuku.manager.app.ThemeBackground
 import moe.shizuku.manager.app.ThemeHelper
 import moe.shizuku.manager.app.ThemeHelper.KEY_BLACK_NIGHT_THEME
 import moe.shizuku.manager.app.ThemeHelper.KEY_CUSTOM_THEME
@@ -47,6 +55,15 @@ class SettingsFragment : PreferenceFragmentCompat() {
     private lateinit var useSystemColorPreference: TwoStatePreference
     private lateinit var customThemePreference: TwoStatePreference
     private lateinit var customThemeColorPreference: Preference
+    private lateinit var backgroundImagePreference: Preference
+    private lateinit var removeBackgroundImagePreference: Preference
+
+    private val backgroundImagePicker =
+        registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+            if (uri != null) {
+                importThemeBackground(uri)
+            }
+        }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         val context = requireContext()
@@ -66,6 +83,8 @@ class SettingsFragment : PreferenceFragmentCompat() {
         useSystemColorPreference = findPreference(KEY_USE_SYSTEM_COLOR)!!
         customThemePreference = findPreference(KEY_CUSTOM_THEME)!!
         customThemeColorPreference = findPreference(KEY_CUSTOM_THEME_COLOR)!!
+        backgroundImagePreference = findPreference("theme_background_image")!!
+        removeBackgroundImagePreference = findPreference("theme_background_remove")!!
 
         val componentName = ComponentName(context.packageName, BootCompleteReceiver::class.java.name)
 
@@ -170,6 +189,17 @@ class SettingsFragment : PreferenceFragmentCompat() {
             useSystemColorPreference.isChecked = ThemeHelper.isUsingSystemColor()
         }
 
+        updateThemeBackgroundPreferences(context)
+        backgroundImagePreference.setOnPreferenceClickListener {
+            backgroundImagePicker.launch("image/*")
+            true
+        }
+        removeBackgroundImagePreference.setOnPreferenceClickListener {
+            ThemeBackground.delete(context)
+            activity?.recreate()
+            true
+        }
+
         translationPreference.summary =
             context.getString(R.string.settings_translation_summary, context.getString(R.string.app_name))
         translationPreference.setOnPreferenceClickListener {
@@ -191,6 +221,49 @@ class SettingsFragment : PreferenceFragmentCompat() {
             R.string.settings_custom_theme_color_summary,
             String.format(Locale.US, "#%06X", color and 0xFFFFFF)
         )
+    }
+
+    private fun updateThemeBackgroundPreferences(context: Context) {
+        val hasBackground = ThemeBackground.hasBackground(context)
+        backgroundImagePreference.summary = context.getString(
+            if (hasBackground) {
+                R.string.settings_theme_background_set
+            } else {
+                R.string.settings_theme_background_summary
+            }
+        )
+        removeBackgroundImagePreference.isVisible = hasBackground
+        removeBackgroundImagePreference.isEnabled = true
+    }
+
+    private fun importThemeBackground(uri: Uri) {
+        if (!isAdded) return
+
+        val context = requireContext()
+        val applicationContext = context.applicationContext
+        backgroundImagePreference.isEnabled = false
+        removeBackgroundImagePreference.isEnabled = false
+        backgroundImagePreference.summary = getString(R.string.settings_theme_background_importing)
+
+        CoroutineScope(Dispatchers.IO).launch {
+            val imported = ThemeBackground.importImage(applicationContext, uri)
+            withContext(Dispatchers.Main) {
+                if (!isAdded) return@withContext
+
+                backgroundImagePreference.isEnabled = true
+                removeBackgroundImagePreference.isEnabled = true
+                if (imported) {
+                    activity?.recreate()
+                } else {
+                    updateThemeBackgroundPreferences(requireContext())
+                    Toast.makeText(
+                        requireContext(),
+                        R.string.settings_theme_background_failed,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
     }
 
     override fun onCreateRecyclerView(

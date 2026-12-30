@@ -13,6 +13,7 @@ import kotlin.math.max
 import moe.shizuku.manager.R
 import moe.shizuku.manager.app.AppBarActivity
 import moe.shizuku.manager.databinding.TerminalActivityBinding
+import rikka.shizuku.Shizuku
 
 class TerminalActivity : AppBarActivity() {
 
@@ -27,6 +28,8 @@ class TerminalActivity : AppBarActivity() {
     private var scrollPending = false
     private var commandId = 0
     private var sessionGeneration = 0
+    private val binderReceivedListener = Shizuku.OnBinderReceivedListener { refreshModeInfo() }
+    private val binderDeadListener = Shizuku.OnBinderDeadListener { refreshModeInfo() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,14 +54,27 @@ class TerminalActivity : AppBarActivity() {
             updateChips()
             startSession(currentMode, modeInfo)
         }
+
+        Shizuku.addBinderReceivedListenerSticky(binderReceivedListener)
+        Shizuku.addBinderDeadListener(binderDeadListener)
     }
 
     override fun onDestroy() {
+        Shizuku.removeBinderReceivedListener(binderReceivedListener)
+        Shizuku.removeBinderDeadListener(binderDeadListener)
         sessionGeneration++
         session?.close()
         session = null
         handler.removeCallbacksAndMessages(null)
         super.onDestroy()
+    }
+
+    private fun refreshModeInfo() {
+        if (isFinishing || isDestroyed) {
+            return
+        }
+        modeInfo = TerminalModeInfo.detect()
+        updateChips()
     }
 
     private fun setupInsets() {

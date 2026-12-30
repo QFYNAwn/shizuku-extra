@@ -70,7 +70,7 @@ class LiquidGlassCardView @JvmOverloads constructor(
         val width = w.toFloat()
         val height = h.toFloat()
         val fillTopAlpha = when {
-            hasBackgroundImage -> if (night) 0.08f else 0.26f
+            hasBackgroundImage -> if (night) 0.09f else 0.28f
             night -> 0.05f
             else -> 0.18f
         }

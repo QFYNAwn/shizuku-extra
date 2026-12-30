@@ -24,6 +24,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.color.MaterialColors
 import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
+import moe.shizuku.manager.app.ThemeBackground
 import moe.shizuku.manager.app.AppBarActivity
 import moe.shizuku.manager.app.ThemeHelper
 import moe.shizuku.manager.databinding.AboutDialogBinding
@@ -154,7 +155,7 @@ abstract class HomeActivity : AppBarActivity() {
         binding.liquidGlassBackdrop.setGlassEnabled(enabled)
         if (enabled) {
             binding.bottomNavigation.setCardBackgroundColor(Color.TRANSPARENT)
-        } else {
+        } else if (!ThemeBackground.hasBackground(this)) {
             binding.bottomNavigation.setCardBackgroundColor(
                 MaterialColors.getColor(
                     this,

@@ -31,7 +31,7 @@ class LiquidGlassBackgroundDrawable(private val context: Context) : Drawable() {
 
     private val night: Boolean = LiquidGlassStyle.isNight(context)
     private val backgroundBitmap: Bitmap? = ThemeBackground.getBitmap(context)
-    private val imageScrimAlpha: Float = if (night) 0.64f else 0.52f
+    private val imageScrimAlpha: Float = if (night) 0.56f else 0.45f
     private val baseColor: Int = LiquidGlassStyle.color(
         context,
         android.R.attr.colorBackground,

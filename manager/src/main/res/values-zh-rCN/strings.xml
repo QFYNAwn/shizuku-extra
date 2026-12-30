@@ -155,6 +155,7 @@
     <string name="settings_theme_background_remove">移除背景图</string>
     <string name="settings_theme_background_importing">正在导入图片…</string>
     <string name="settings_theme_background_failed">无法导入图片</string>
+    <string name="settings_theme_background_remove_failed">无法移除背景图</string>
     <string name="custom_theme_color_dialog_title">选择主题色</string>
     <string name="custom_theme_color_description">选择种子颜色，系统会据此生成整套 Material 配色。</string>
     <string name="custom_theme_hue">色相</string>

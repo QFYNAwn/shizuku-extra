@@ -14,6 +14,8 @@ import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.media.ExifInterface
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.util.TypedValue
 import androidx.core.graphics.ColorUtils
 import rikka.core.util.ResourceUtils
@@ -28,6 +30,9 @@ object ThemeBackground {
     private const val MAX_TARGET_DIMENSION = 3200
 
     private val cacheLock = Any()
+    private val fileLock = Any()
+    private val resumedLock = Any()
+    private val resumedActivities = mutableSetOf<Activity>()
 
     @Volatile
     private var cachedBitmap: Bitmap? = null
@@ -59,7 +64,7 @@ object ThemeBackground {
             if (cachedSignature == signature) {
                 return cachedBitmap
             }
-            val decoded = BitmapFactory.decodeFile(file.absolutePath) ?: return null
+            val decoded = decodeSavedBitmap(file) ?: return null
             cachedSignature = signature
             cachedBitmap = decoded
             return decoded
@@ -74,12 +79,45 @@ object ThemeBackground {
     }
 
     fun delete(context: Context): Boolean {
-        val file = getFile(context)
-        val temp = File(file.parentFile, "${file.name}.tmp")
-        val deleted = !file.exists() || file.delete()
-        temp.delete()
-        clearCache()
+        val deleted = synchronized(fileLock) {
+            val file = getFile(context)
+            val temp = File(file.parentFile, "${file.name}.tmp")
+            val backup = File(file.parentFile, "${file.name}.bak")
+            val removed = !file.exists() || file.delete()
+            temp.delete()
+            backup.delete()
+            clearCache()
+            removed
+        }
+        if (deleted) {
+            notifyBackgroundChanged()
+        }
         return deleted
+    }
+
+    fun onActivityResumed(activity: Activity) {
+        synchronized(resumedLock) {
+            resumedActivities.add(activity)
+        }
+    }
+
+    fun onActivityPaused(activity: Activity) {
+        synchronized(resumedLock) {
+            resumedActivities.remove(activity)
+        }
+    }
+
+    private fun notifyBackgroundChanged() {
+        Handler(Looper.getMainLooper()).post {
+            val activities = synchronized(resumedLock) {
+                resumedActivities.toList()
+            }
+            for (activity in activities) {
+                if (!activity.isFinishing && !activity.isDestroyed) {
+                    activity.recreate()
+                }
+            }
+        }
     }
 
     fun applyWindowBackground(activity: Activity) {
@@ -92,7 +130,7 @@ object ThemeBackground {
 
     private fun windowScrimColor(context: Context, night: Boolean): Int {
         val base = themeBackgroundColor(context, night)
-        val alpha = if (night) 0.72f else 0.60f
+        val alpha = if (night) 0.68f else 0.55f
         return ColorUtils.setAlphaComponent(base, (alpha * 255f).roundToInt())
     }
 
@@ -116,6 +154,16 @@ object ThemeBackground {
      * Copies and downscales a picked image into private app storage as JPEG.
      */
     fun importImage(context: Context, uri: Uri): Boolean {
+        val imported = synchronized(fileLock) {
+            importImageInternal(context, uri)
+        }
+        if (imported) {
+            notifyBackgroundChanged()
+        }
+        return imported
+    }
+
+    private fun importImageInternal(context: Context, uri: Uri): Boolean {
         return try {
             val targetMax = targetMaxDimension(context)
             val bounds = readBounds(context, uri) ?: return false
@@ -170,12 +218,22 @@ object ThemeBackground {
                     return false
                 }
 
+                val backup = File(dest.parentFile, "${dest.name}.bak")
                 var moved = temp.renameTo(dest)
                 if (!moved) {
+                    backup.delete()
                     if (dest.exists()) {
-                        dest.delete()
+                        if (dest.renameTo(backup)) {
+                            moved = temp.renameTo(dest)
+                            if (moved) {
+                                backup.delete()
+                            } else {
+                                backup.renameTo(dest)
+                            }
+                        }
+                    } else {
+                        moved = temp.renameTo(dest)
                     }
-                    moved = temp.renameTo(dest)
                 }
                 if (!moved) {
                     temp.delete()
@@ -200,6 +258,24 @@ object ThemeBackground {
         val metrics = context.resources.displayMetrics
         val screenMax = max(metrics.widthPixels, metrics.heightPixels)
         return min(max(screenMax, 1080), MAX_TARGET_DIMENSION)
+    }
+
+    private fun decodeSavedBitmap(file: File): Bitmap? {
+        val options = BitmapFactory.Options()
+        return try {
+            BitmapFactory.decodeFile(file.absolutePath, options)
+        } catch (_: OutOfMemoryError) {
+            options.inSampleSize = 2
+            try {
+                BitmapFactory.decodeFile(file.absolutePath, options)
+            } catch (_: OutOfMemoryError) {
+                null
+            } catch (_: Exception) {
+                null
+            }
+        } catch (_: Exception) {
+            null
+        }
     }
 
     private fun readBounds(context: Context, uri: Uri): Pair<Int, Int>? {

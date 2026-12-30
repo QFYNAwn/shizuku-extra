@@ -47,6 +47,16 @@ abstract class AppActivity : MaterialActivity() {
         return key
     }
 
+    override fun onResume() {
+        super.onResume()
+        ThemeBackground.onActivityResumed(this)
+    }
+
+    override fun onPause() {
+        ThemeBackground.onActivityPaused(this)
+        super.onPause()
+    }
+
     override fun onApplyUserThemeResource(theme: Theme, isDecorView: Boolean) {
         if (ThemeHelper.isUsingSystemColor()) {
             if (resources.configuration.isNight())

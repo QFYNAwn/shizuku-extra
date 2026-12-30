@@ -195,8 +195,13 @@ class SettingsFragment : PreferenceFragmentCompat() {
             true
         }
         removeBackgroundImagePreference.setOnPreferenceClickListener {
-            ThemeBackground.delete(context)
-            activity?.recreate()
+            if (!ThemeBackground.delete(context)) {
+                Toast.makeText(
+                    context,
+                    R.string.settings_theme_background_remove_failed,
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
             true
         }
 
@@ -252,9 +257,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
 
                 backgroundImagePreference.isEnabled = true
                 removeBackgroundImagePreference.isEnabled = true
-                if (imported) {
-                    activity?.recreate()
-                } else {
+                if (!imported) {
                     updateThemeBackgroundPreferences(requireContext())
                     Toast.makeText(
                         requireContext(),

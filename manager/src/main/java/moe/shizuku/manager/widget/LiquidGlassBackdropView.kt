@@ -8,6 +8,7 @@ import android.graphics.Shader
 import android.os.Build
 import android.util.AttributeSet
 import android.view.View
+import moe.shizuku.manager.app.ThemeBackground
 
 class LiquidGlassBackdropView @JvmOverloads constructor(
     context: Context,
@@ -15,7 +16,8 @@ class LiquidGlassBackdropView @JvmOverloads constructor(
     defStyleAttr: Int = 0
 ) : View(context, attrs, defStyleAttr) {
 
-    private val blurRadius = 18f * resources.displayMetrics.density
+    private val blurRadius =
+        (if (ThemeBackground.hasBackground(context)) 10f else 18f) * resources.displayMetrics.density
     private var drawable: LiquidGlassBackgroundDrawable? = null
 
     fun setGlassEnabled(enabled: Boolean) {

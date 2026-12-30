@@ -2,16 +2,25 @@ package moe.shizuku.manager.home
 
 import android.content.DialogInterface
 import android.content.Intent
-import android.graphics.drawable.Drawable
+import android.graphics.Color
 import android.os.Bundle
+import android.os.Build
 import android.os.Process
 import android.text.method.LinkMovementMethod
 import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
+import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.InputMethodManager
+import androidx.activity.OnBackPressedCallback
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.color.MaterialColors
 import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.app.AppBarActivity
@@ -21,8 +30,8 @@ import moe.shizuku.manager.databinding.HomeActivityBinding
 import moe.shizuku.manager.ktx.toHtml
 import moe.shizuku.manager.management.appsViewModel
 import moe.shizuku.manager.settings.SettingsActivity
+import moe.shizuku.manager.terminal.TerminalFragment
 import moe.shizuku.manager.utils.AppIconCache
-import moe.shizuku.manager.widget.LiquidGlassBackgroundDrawable
 import rikka.core.ktx.unsafeLazy
 import rikka.lifecycle.Status
 import rikka.lifecycle.viewModels
@@ -32,6 +41,15 @@ import rikka.recyclerview.fixEdgeEffect
 import rikka.shizuku.Shizuku
 
 abstract class HomeActivity : AppBarActivity() {
+
+    private companion object {
+        const val TAB_HOME = 0
+        const val TAB_TERMINAL = 1
+        const val KEY_CURRENT_TAB = "current_tab"
+        const val TAG_TERMINAL = "terminal"
+    }
+
+    private lateinit var binding: HomeActivityBinding
 
     private val binderReceivedListener = Shizuku.OnBinderReceivedListener {
         checkServerStatus()
@@ -47,14 +65,27 @@ abstract class HomeActivity : AppBarActivity() {
     private val adapter by unsafeLazy { HomeAdapter(homeModel, appsModel) }
 
     private var liquidGlassApplied = false
-    private var liquidGlassBackground: LiquidGlassBackgroundDrawable? = null
-    private var liquidGlassRootBackground: Drawable? = null
+    private var currentTab = TAB_HOME
+    private val backCallback = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            if (currentTab == TAB_TERMINAL) {
+                selectTab(TAB_HOME)
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val binding = HomeActivityBinding.inflate(layoutInflater)
+        currentTab = savedInstanceState?.getInt(KEY_CURRENT_TAB, TAB_HOME) ?: TAB_HOME
+        window?.let { WindowCompat.setDecorFitsSystemWindows(it, false) }
+
+        binding = HomeActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        setupWindowInsets()
+        setupTabs()
+        onBackPressedDispatcher.addCallback(this, backCallback)
 
         liquidGlassApplied = ThemeHelper.isLiquidGlassEnabled(this)
         applyLiquidGlass(liquidGlassApplied)
@@ -80,6 +111,7 @@ abstract class HomeActivity : AppBarActivity() {
 
         Shizuku.addBinderReceivedListenerSticky(binderReceivedListener)
         Shizuku.addBinderDeadListener(binderDeadListener)
+        selectTab(currentTab, initial = true)
     }
 
     override fun onResume() {
@@ -93,12 +125,12 @@ abstract class HomeActivity : AppBarActivity() {
         }
 
         applyLiquidGlass(enabled)
-        liquidGlassBackground?.start()
+        binding.liquidGlassBackdrop.start()
         checkServerStatus()
     }
 
     override fun onPause() {
-        liquidGlassBackground?.stop()
+        binding.liquidGlassBackdrop.stop()
         super.onPause()
     }
 
@@ -107,32 +139,126 @@ abstract class HomeActivity : AppBarActivity() {
     }
 
     override fun onDestroy() {
-        liquidGlassBackground?.release()
+        binding.liquidGlassBackdrop.release()
         super.onDestroy()
         Shizuku.removeBinderReceivedListener(binderReceivedListener)
         Shizuku.removeBinderDeadListener(binderDeadListener)
     }
 
     private fun applyLiquidGlass(enabled: Boolean) {
-        val root = findViewById<ViewGroup>(R.id.root) ?: return
+        binding.liquidGlassBackdrop.setGlassEnabled(enabled)
         if (enabled) {
-            if (liquidGlassBackground == null) {
-                liquidGlassRootBackground = root.background
-                liquidGlassBackground = LiquidGlassBackgroundDrawable(this).also {
-                    root.background = it
-                }
+            ContextCompat.getColorStateList(this, R.color.home_card_background_color)?.let {
+                binding.bottomNavigation.setCardBackgroundColor(it)
             }
         } else {
-            liquidGlassBackground?.let {
-                root.background = liquidGlassRootBackground
-                it.release()
-            }
-            liquidGlassBackground = null
-            liquidGlassRootBackground = null
+            binding.bottomNavigation.setCardBackgroundColor(
+                MaterialColors.getColor(
+                    this,
+                    com.google.android.material.R.attr.colorSurface,
+                    Color.LTGRAY
+                )
+            )
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt(KEY_CURRENT_TAB, currentTab)
+        super.onSaveInstanceState(outState)
+    }
+
+    private fun setupWindowInsets() {
+        val root = binding.root
+        val tabRoot = binding.tabRoot
+        val bottomNavigation = binding.bottomNavigation
+        val baseTop = tabRoot.paddingTop
+        val bottomNavigationParams = bottomNavigation.layoutParams as? ViewGroup.MarginLayoutParams
+        val baseBottomMargin = bottomNavigationParams?.bottomMargin ?: 0
+
+        ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val imeBottom = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            } else {
+                0
+            }
+            val keyboardShown = imeBottom > bars.bottom
+
+            bottomNavigation.visibility = if (keyboardShown) View.GONE else View.VISIBLE
+            tabRoot.setPadding(
+                tabRoot.paddingLeft,
+                baseTop + bars.top,
+                tabRoot.paddingRight,
+                if (keyboardShown) imeBottom else 0
+            )
+            bottomNavigationParams?.let {
+                it.bottomMargin = baseBottomMargin + if (keyboardShown) 0 else bars.bottom
+                bottomNavigation.layoutParams = it
+            }
+            insets
+        }
+        ViewCompat.requestApplyInsets(root)
+    }
+
+    private fun setupTabs() {
+        binding.tabHome.setOnClickListener {
+            if (currentTab != TAB_HOME) {
+                selectTab(TAB_HOME)
+            }
+        }
+        binding.tabTerminal.setOnClickListener {
+            if (currentTab != TAB_TERMINAL) {
+                selectTab(TAB_TERMINAL)
+            }
+        }
+    }
+
+    private fun selectTab(tab: Int, initial: Boolean = false) {
+        currentTab = tab
+        val terminal = tab == TAB_TERMINAL
+
+        binding.list.visibility = if (terminal) View.GONE else View.VISIBLE
+        binding.terminalContainer.visibility = if (terminal) View.VISIBLE else View.GONE
+        if (terminal) {
+            ensureTerminalFragment()
+        }
+        (supportFragmentManager.findFragmentByTag(TAG_TERMINAL) as? TerminalFragment)?.setActive(terminal)
+
+        binding.tabHome.isSelected = !terminal
+        binding.tabTerminal.isSelected = terminal
+        binding.tabHomeIcon.isSelected = !terminal
+        binding.tabHomeLabel.isSelected = !terminal
+        binding.tabTerminalIcon.isSelected = terminal
+        binding.tabTerminalLabel.isSelected = terminal
+        backCallback.isEnabled = terminal
+        supportActionBar?.title = getString(if (terminal) R.string.terminal_title else R.string.app_name)
+        invalidateOptionsMenu()
+
+        if (!initial && !terminal) {
+            hideKeyboard()
+        }
+    }
+
+    private fun ensureTerminalFragment() {
+        if (supportFragmentManager.findFragmentByTag(TAG_TERMINAL) == null) {
+            supportFragmentManager.beginTransaction()
+                .add(R.id.terminal_container, TerminalFragment(), TAG_TERMINAL)
+                .commitNow()
+        }
+    }
+
+    private fun hideKeyboard() {
+        currentFocus?.clearFocus()
+        getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(
+            binding.root.windowToken,
+            0
+        )
+    }
+
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        if (currentTab != TAB_HOME) {
+            return false
+        }
         menuInflater.inflate(R.menu.main, menu)
         return true
     }

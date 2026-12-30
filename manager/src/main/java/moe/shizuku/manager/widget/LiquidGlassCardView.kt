@@ -54,8 +54,8 @@ class LiquidGlassCardView @JvmOverloads constructor(
             0f,
             0f,
             height,
-            LiquidGlassStyle.alpha(Color.WHITE, if (night) 0.16f else 0.68f),
-            LiquidGlassStyle.alpha(Color.WHITE, if (night) 0.04f else 0.30f),
+            LiquidGlassStyle.alpha(Color.WHITE, if (night) 0.10f else 0.34f),
+            LiquidGlassStyle.alpha(Color.WHITE, if (night) 0.03f else 0.14f),
             Shader.TileMode.CLAMP
         )
         sheenPaint.shader = LinearGradient(
@@ -63,7 +63,7 @@ class LiquidGlassCardView @JvmOverloads constructor(
             0f,
             width * 0.78f,
             height * 0.55f,
-            LiquidGlassStyle.alpha(Color.WHITE, if (night) 0.10f else 0.28f),
+            LiquidGlassStyle.alpha(Color.WHITE, if (night) 0.08f else 0.16f),
             LiquidGlassStyle.alpha(Color.WHITE, 0f),
             Shader.TileMode.CLAMP
         )
@@ -74,7 +74,7 @@ class LiquidGlassCardView @JvmOverloads constructor(
             height,
             intArrayOf(
                 Color.argb(0, 0, 0, 0),
-                Color.argb(if (night) 34 else 14, 0, 0, 0)
+                Color.argb(if (night) 24 else 10, 0, 0, 0)
             ),
             floatArrayOf(0f, 1f),
             Shader.TileMode.CLAMP

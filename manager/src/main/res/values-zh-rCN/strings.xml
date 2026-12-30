@@ -90,7 +90,6 @@
     <string name="home_terminal_title">在终端应用中使用 Shizuku</string>
     <string name="home_terminal_description">在您喜欢的终端应用中通过 Shizuku 运行命令</string>
     <string name="terminal_title">终端</string>
-    <string name="terminal_home_description">以普通用户、ADB、ADB root 或 root 模式执行命令</string>
     <string name="terminal_mode_user">普通用户</string>
     <string name="terminal_mode_adb">ADB</string>
     <string name="terminal_mode_adb_root">ADB root</string>
@@ -107,6 +106,7 @@
     <string name="terminal_shell_exited">Shell 已退出；输入命令或选择模式即可重新启动。</string>
     <string name="terminal_cannot_start">无法启动 Shell：%1$s</string>
     <string name="terminal_session_not_ready">终端尚未就绪</string>
+    <string name="navigation_home">首页</string>
     <string name="terminal_tutorial_1">首先，将文件导出到任何您想要的位置。您将找到两个文件，%1$s 和 %2$s。</string>
     <string name="terminal_tutorial_1_description">若选择的文件夹中已有同名文件，它们会被删除。\n\n导出功能使用 SAF（Storage Access Framework）。有报告称 MIUI 破坏了 SAF 的功能，如果您使用 MIUI，您可能需要从 Shizuku 的 apk 中提取文件，或是从 GitHub 下载文件。</string>
     <string name="terminal_export_files">导出文件</string>
@@ -144,7 +144,7 @@
     <string name="adb_pairing_tutorial_content_network_limation_not_foreground">某些系统（例如 MIUI）不允许应用在不可见时访问网络，即使应用已按标准使用前台服务。请在此类系统上为 Shizuku 禁用电池优化功能。</string>
     <string name="settings_use_system_color">使用系统主题颜色</string>
     <string name="settings_liquid_glass">液态玻璃</string>
-    <string name="settings_liquid_glass_summary">首页使用动态半透明玻璃效果（Beta）</string>
+    <string name="settings_liquid_glass_summary">首页与终端使用动态半透明玻璃和高斯模糊背景（Beta）</string>
     <string name="home_app_management_empty">已请求或声明 Shizuku 的应用程序将显示在此处。</string>
     <string name="home_adb_is_limited_title">您需要进行额外的步骤</string>
     <string name="home_adb_is_limited_description">您的设备制造商限制了 adb 的权限，使用 Shizuku 的应用无法正常工作。\n\n通常，在“开发者选项”中调整一些选项即可解除此限制。请阅读帮助来了解具体的操作方式。\n\n您可能需要重新启动 Shizuku 以使操作生效。</string>

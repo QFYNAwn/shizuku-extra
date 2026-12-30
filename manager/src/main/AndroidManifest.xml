@@ -72,7 +72,8 @@
         <activity
             android:name=".MainActivity"
             android:banner="@mipmap/banner"
-            android:exported="true">
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -92,10 +93,6 @@
         <activity
             android:name=".shell.ShellTutorialActivity"
             android:label="@string/home_terminal_title" />
-        <activity
-            android:name=".terminal.TerminalActivity"
-            android:label="@string/terminal_title"
-            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".settings.SettingsActivity"
             android:exported="false"

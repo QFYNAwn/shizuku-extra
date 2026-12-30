@@ -359,7 +359,7 @@ class LiquidGlassBackgroundDrawable(private val context: Context) : Drawable() {
 
     private companion object {
         const val LOOP_DURATION_MS = 24000L
-        const val FRAME_INTERVAL_MS = 33L
+        const val FRAME_INTERVAL_MS = 50L
         val TWO_PI = PI * 2
     }
 }

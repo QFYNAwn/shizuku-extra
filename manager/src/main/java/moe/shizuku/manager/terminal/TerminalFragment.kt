@@ -1,29 +1,31 @@
 package moe.shizuku.manager.terminal
 
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import kotlin.math.max
+import androidx.fragment.app.Fragment
 import moe.shizuku.manager.R
-import moe.shizuku.manager.app.AppBarActivity
-import moe.shizuku.manager.databinding.TerminalActivityBinding
+import moe.shizuku.manager.databinding.TerminalFragmentBinding
 import rikka.shizuku.Shizuku
 
-class TerminalActivity : AppBarActivity() {
 
-    private lateinit var binding: TerminalActivityBinding
+class TerminalFragment : Fragment() {
+
+    private var _binding: TerminalFragmentBinding? = null
+    private val binding get() = _binding!!
+
     private val handler = Handler(Looper.getMainLooper())
 
     private lateinit var modeInfo: TerminalModeInfo
     private var currentMode = TerminalMode.USER
     private var session: TerminalSession? = null
     private var busy = false
+    private var active = false
+    private var sessionStarted = false
     private var updatingChips = false
     private var scrollPending = false
     private var commandId = 0
@@ -31,17 +33,23 @@ class TerminalActivity : AppBarActivity() {
     private val binderReceivedListener = Shizuku.OnBinderReceivedListener { refreshModeInfo() }
     private val binderDeadListener = Shizuku.OnBinderDeadListener { refreshModeInfo() }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        window?.let { WindowCompat.setDecorFitsSystemWindows(it, false) }
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        _binding = TerminalFragmentBinding.inflate(inflater, container, false)
+        return binding.root
+    }
 
-        binding = TerminalActivityBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
 
-        supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        supportActionBar?.title = getString(R.string.terminal_title)
+        scrollPending = false
+        busy = false
+        commandId = 0
+        currentMode = TerminalMode.USER
 
-        setupInsets()
         setupModeChips()
         setupInput()
 
@@ -49,52 +57,52 @@ class TerminalActivity : AppBarActivity() {
         currentMode = modeInfo.defaultMode
         updateChips()
 
+        Shizuku.addBinderReceivedListenerSticky(binderReceivedListener)
+        Shizuku.addBinderDeadListener(binderDeadListener)
+
+        if (active) {
+            startInitialSession()
+        }
+    }
+
+    fun setActive(active: Boolean) {
+        this.active = active
+        if (active && _binding != null) {
+            startInitialSession()
+        }
+    }
+
+    private fun startInitialSession() {
+        if (sessionStarted) {
+            return
+        }
+        sessionStarted = true
+
         if (!startSession(currentMode, modeInfo) && currentMode != TerminalMode.USER) {
             currentMode = TerminalMode.USER
             updateChips()
             startSession(currentMode, modeInfo)
         }
-
-        Shizuku.addBinderReceivedListenerSticky(binderReceivedListener)
-        Shizuku.addBinderDeadListener(binderDeadListener)
     }
 
-    override fun onDestroy() {
+    override fun onDestroyView() {
         Shizuku.removeBinderReceivedListener(binderReceivedListener)
         Shizuku.removeBinderDeadListener(binderDeadListener)
+        sessionStarted = false
         sessionGeneration++
         session?.close()
         session = null
         handler.removeCallbacksAndMessages(null)
-        super.onDestroy()
+        _binding = null
+        super.onDestroyView()
     }
 
     private fun refreshModeInfo() {
-        if (isFinishing || isDestroyed) {
+        if (_binding == null) {
             return
         }
         modeInfo = TerminalModeInfo.detect()
         updateChips()
-    }
-
-    private fun setupInsets() {
-        val root = binding.root
-        val initialLeft = root.paddingLeft
-        val initialTop = root.paddingTop
-        val initialRight = root.paddingRight
-        val initialBottom = root.paddingBottom
-
-        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            val bottom = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                max(bars.bottom, insets.getInsets(WindowInsetsCompat.Type.ime()).bottom)
-            } else {
-                bars.bottom
-            }
-            view.setPadding(initialLeft, initialTop + bars.top, initialRight, initialBottom + bottom)
-            insets
-        }
-        ViewCompat.requestApplyInsets(root)
     }
 
     private fun setupModeChips() {

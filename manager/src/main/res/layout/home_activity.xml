@@ -1,20 +1,140 @@
 <?xml version="1.0" encoding="utf-8"?>
-<rikka.widget.borderview.BorderRecyclerView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@android:id/list"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:layout_marginStart="@dimen/rd_activity_horizontal_margin"
-    android:layout_marginEnd="@dimen/rd_activity_horizontal_margin"
-    android:clipToPadding="false"
-    android:paddingStart="@dimen/home_padding"
-    android:paddingTop="?actionBarSize"
-    android:paddingEnd="@dimen/home_padding"
-    android:scrollbarStyle="insideOverlay"
-    android:scrollbars="vertical"
-    app:borderBottomVisibility="never"
-    app:borderTopDrawable="@null"
-    app:borderTopVisibility="whenTop"
-    app:fitsSystemWindowsInsets="bottom|top"
-    app:layoutManager="@string/main_layout_manager"
-    app:spanCount="2" />
+    android:layout_height="match_parent">
+
+    <moe.shizuku.manager.widget.LiquidGlassBackdropView
+        android:id="@+id/liquid_glass_backdrop"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/tab_root"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingTop="?actionBarSize">
+
+        <FrameLayout
+            android:id="@+id/tab_content"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <rikka.widget.borderview.BorderRecyclerView
+                android:id="@android:id/list"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/rd_activity_horizontal_margin"
+                android:layout_marginEnd="@dimen/rd_activity_horizontal_margin"
+                android:clipToPadding="false"
+                android:paddingStart="@dimen/home_padding"
+                android:paddingEnd="@dimen/home_padding"
+                android:scrollbarStyle="insideOverlay"
+                android:scrollbars="vertical"
+                app:borderBottomVisibility="never"
+                app:borderTopDrawable="@null"
+                app:borderTopVisibility="whenTop"
+                app:layoutManager="@string/main_layout_manager"
+                app:spanCount="2" />
+
+            <androidx.fragment.app.FragmentContainerView
+                android:id="@+id/terminal_container"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <moe.shizuku.manager.widget.LiquidGlassCardView
+            android:id="@+id/bottom_navigation"
+            style="?attr/materialCardViewFilledStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="8dp"
+            app:cardBackgroundColor="@color/home_card_background_color"
+            app:cardCornerRadius="28dp"
+            app:cardElevation="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:padding="6dp">
+
+                <LinearLayout
+                    android:id="@+id/tab_home"
+                    android:layout_width="0dp"
+                    android:layout_height="56dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bottom_nav_item_background"
+                    android:clickable="true"
+                    android:contentDescription="@string/navigation_home"
+                    android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackgroundBorderless"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <ImageView
+                        android:id="@+id/tab_home_icon"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:duplicateParentState="true"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_home_24"
+                        android:tint="@color/bottom_nav_item_color" />
+
+                    <TextView
+                        android:id="@+id/tab_home_label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:duplicateParentState="true"
+                        android:importantForAccessibility="no"
+                        android:text="@string/navigation_home"
+                        android:textColor="@color/bottom_nav_item_color"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/tab_terminal"
+                    android:layout_width="0dp"
+                    android:layout_height="56dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bottom_nav_item_background"
+                    android:clickable="true"
+                    android:contentDescription="@string/terminal_title"
+                    android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackgroundBorderless"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <ImageView
+                        android:id="@+id/tab_terminal_icon"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:duplicateParentState="true"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_terminal_24"
+                        android:tint="@color/bottom_nav_item_color" />
+
+                    <TextView
+                        android:id="@+id/tab_terminal_label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:duplicateParentState="true"
+                        android:importantForAccessibility="no"
+                        android:text="@string/terminal_title"
+                        android:textColor="@color/bottom_nav_item_color"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </moe.shizuku.manager.widget.LiquidGlassCardView>
+    </LinearLayout>
+</FrameLayout>

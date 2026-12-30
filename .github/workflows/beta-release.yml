@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag, must contain beta (for example: beta-1 or v0.0.1beta)'
+        description: 'Release tag, must contain beta (for example: beta-1 or v0.0.2beta)'
         required: true
         type: string
 
@@ -29,7 +29,7 @@ jobs:
       - name: Validate tag
         run: |
           if [[ ! "$TAG" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || [[ ! "$TAG" =~ beta ]]; then
-            echo "tag must be a valid git tag containing 'beta' (for example: beta-1 or v0.0.1beta)" >&2
+            echo "tag must be a valid git tag containing 'beta' (for example: beta-1 or v0.0.2beta)" >&2
             exit 1
           fi
           if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null 2>&1; then
@@ -94,8 +94,12 @@ jobs:
           Beta changes:
           - Liquid glass visual effect on the home screen
           - Toggle: Settings -> Appearance -> Liquid glass
+          - Built-in command-line terminal on the home screen
+            - User, ADB, ADB root, and Root modes
+            - Default mode follows the running Shizuku Extra service identity
+            - Type su to switch to root mode
+            - No full TTY; top, vi, and other full-screen apps are not supported
           - Independent application id; can be installed alongside official Shizuku
-          - Other screens are unchanged
 
           Build commit: ${GITHUB_SHA}
 

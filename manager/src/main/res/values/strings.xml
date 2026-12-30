@@ -89,6 +89,24 @@
     <!-- Terminal -->
     <string name="home_terminal_title">Use Shizuku in terminal apps</string>
     <string name="home_terminal_description">Run commands through Shizuku in terminal apps you like</string>
+    <string name="terminal_title">Terminal</string>
+    <string name="terminal_home_description">Run commands as user, ADB, ADB root, or root</string>
+    <string name="terminal_mode_user">User</string>
+    <string name="terminal_mode_adb">ADB</string>
+    <string name="terminal_mode_adb_root">ADB root</string>
+    <string name="terminal_mode_root">Root</string>
+    <string name="terminal_ready">Terminal ready. Current mode: %1$s</string>
+    <string name="terminal_tty_hint">Commands run without a TTY; full-screen apps such as top or vi are not supported.</string>
+    <string name="terminal_su_hint">Type su to switch to root mode.</string>
+    <string name="terminal_input_hint">Enter command</string>
+    <string name="terminal_send">Run</string>
+    <string name="terminal_stop">Stop</string>
+    <string name="terminal_mode_unavailable">Mode unavailable: %1$s</string>
+    <string name="terminal_root_unavailable">Root mode is unavailable</string>
+    <string name="terminal_already_root">Already running as root</string>
+    <string name="terminal_shell_exited">Shell exited; enter a command or select a mode to restart.</string>
+    <string name="terminal_cannot_start">Unable to start shell: %1$s</string>
+    <string name="terminal_session_not_ready">Terminal is not ready</string>
     <string name="terminal_tutorial_1">First, Export files to any where you want. You will find two files, %1$s and %2$s.</string>
     <string name="terminal_tutorial_1_description">If there are files with the same name in the selected folder, they will be deleted.\n\nThe export function uses SAF (Storage Access Framework). It\'s reported that MIUI breaks the functions of SAF. If you are using MIUI, you may have to extract the file from Shizuku\'s apk or download from GitHub.</string>
     <string name="terminal_export_files">Export files</string>

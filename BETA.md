@@ -42,7 +42,7 @@ gh secret set BETA_KEY_PASSWORD --repo QFYNAwn/shizuku-extra --body '<key-passwo
 ## 发布 beta
 
 1. 把改动推送到仓库的**默认分支**（通常是 `master`）。`workflow_dispatch` 工作流必须存在于默认分支，Actions 页面才会出现 **Run workflow** 按钮。
-2. 在仓库打开 **Actions → Beta release → Run workflow**，填写 tag（必须包含 `beta`，例如 `beta-1` 或 `v0.0.1beta`）。
+2. 在仓库打开 **Actions → Beta release → Run workflow**，填写 tag（必须包含 `beta`，例如 `beta-1` 或 `v0.0.2beta`）。
 3. 工作流会：
    - 用 beta keystore 构建 `:manager:assembleRelease`；
    - 上传 `shizuku-extra-<tag>.apk` artifact；
@@ -50,13 +50,13 @@ gh secret set BETA_KEY_PASSWORD --repo QFYNAwn/shizuku-extra --body '<key-passwo
 4. 或使用命令行触发：
 
 ```bash
-gh workflow run beta-release.yml --repo QFYNAwn/shizuku-extra --ref master -f tag=v0.0.1beta
+gh workflow run beta-release.yml --repo QFYNAwn/shizuku-extra --ref master -f tag=v0.0.2beta
 gh run watch --repo QFYNAwn/shizuku-extra
 ```
 
 每次发布请使用新的 tag 和新的提交（APK 的 versionCode 来自 git 提交数）。tag 已存在时工作流会直接失败，不会覆盖已有 Release。
 
-应用的显示版本在根目录 `build.gradle` 的 `versionName` 中维护，当前为 `v0.0.1beta`；`versionCode` 保持递增，便于覆盖安装之前的 beta。
+应用的显示版本在根目录 `build.gradle` 的 `versionName` 中维护，当前为 `v0.0.2beta`；`versionCode` 保持递增，便于覆盖安装之前的 beta。
 
 普通 push 由 `.github/workflows/app.yml` 负责编译检查；这个工作流在非上游仓库上不会尝试使用官方的签名 secrets，release 会退回 debug 签名，仅用于验证能编译通过。
 
@@ -65,4 +65,6 @@ gh run watch --repo QFYNAwn/shizuku-extra
 - beta 使用独立包名 `io.github.qfynawn.shizukuextra` 和独立签名，**可以和官方 Shizuku 同时安装**，不需要卸载官方版。
 - Shizuku Extra 是独立的管理器和服务；已经接入官方 Shizuku 的应用仍只会连接官方 Shizuku。
 - 进入 **设置 → 界面外观 → 液态玻璃** 打开效果；默认关闭，只影响首页，其他界面保持原样。
+- 首页内置终端：普通用户 / ADB / ADB root / Root 四个模式。默认模式按 Shizuku Extra 服务的启动身份选择；服务未运行时默认普通用户。输入 `su` 切换到 root 模式（没有 root 权限时会提示失败）。
+- 终端是逐条命令的命令行控制台，没有完整 TTY，`top`、`vi` 等全屏程序不可用。
 - 当前液态玻璃是“流动背景 + 半透明玻璃表面 + 高光/描边”的视觉效果，不是真正的实时背景模糊。

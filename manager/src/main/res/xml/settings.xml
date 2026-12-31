@@ -79,6 +79,13 @@
             android:summary="@string/settings_liquid_glass_summary"
             android:title="@string/settings_liquid_glass" />
 
+        <rikka.material.preference.MaterialSwitchPreference
+            android:key="liquid_glass_blur"
+            android:defaultValue="true"
+            android:dependency="liquid_glass"
+            android:summary="@string/settings_liquid_glass_blur_summary"
+            android:title="@string/settings_liquid_glass_blur" />
+
     </PreferenceCategory>
 
 </PreferenceScreen>

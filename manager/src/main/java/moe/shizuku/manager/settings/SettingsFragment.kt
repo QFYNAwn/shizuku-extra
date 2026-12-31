@@ -86,6 +86,10 @@ class SettingsFragment : PreferenceFragmentCompat() {
         backgroundImagePreference = findPreference("theme_background_image")!!
         removeBackgroundImagePreference = findPreference("theme_background_remove")!!
 
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            findPreference<Preference>(ThemeHelper.KEY_LIQUID_GLASS_BLUR)?.isVisible = false
+        }
+
         val componentName = ComponentName(context.packageName, BootCompleteReceiver::class.java.name)
 
         startOnBootPreference.isChecked = context.packageManager.isComponentEnabled(componentName)

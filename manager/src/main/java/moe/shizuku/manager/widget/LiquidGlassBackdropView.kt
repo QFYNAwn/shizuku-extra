@@ -19,6 +19,7 @@ class LiquidGlassBackdropView @JvmOverloads constructor(
     private val blurRadius =
         (if (ThemeBackground.hasBackground(context)) 10f else 18f) * resources.displayMetrics.density
     private var drawable: LiquidGlassBackgroundDrawable? = null
+    private var blurEnabled = true
 
     fun setGlassEnabled(enabled: Boolean) {
         if (enabled) {
@@ -26,23 +27,19 @@ class LiquidGlassBackdropView @JvmOverloads constructor(
                 val backgroundDrawable = LiquidGlassBackgroundDrawable(context)
                 drawable = backgroundDrawable
                 background = backgroundDrawable
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    val blur = RenderEffect.createBlurEffect(
-                        blurRadius,
-                        blurRadius,
-                        Shader.TileMode.CLAMP
-                    )
-                    val saturation = RenderEffect.createColorFilterEffect(
-                        ColorMatrixColorFilter(
-                            ColorMatrix().apply { setSaturation(1.45f) }
-                        )
-                    )
-                    setRenderEffect(RenderEffect.createChainEffect(saturation, blur))
-                }
+                applyRenderEffect()
             }
             visibility = VISIBLE
         } else {
             clear()
+        }
+    }
+
+    fun setBlurEnabled(enabled: Boolean) {
+        if (blurEnabled == enabled) return
+        blurEnabled = enabled
+        if (drawable != null) {
+            applyRenderEffect()
         }
     }
 
@@ -66,5 +63,26 @@ class LiquidGlassBackdropView @JvmOverloads constructor(
         visibility = GONE
         drawable?.release()
         drawable = null
+    }
+
+    private fun applyRenderEffect() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+
+        val saturation = RenderEffect.createColorFilterEffect(
+            ColorMatrixColorFilter(
+                ColorMatrix().apply { setSaturation(1.45f) }
+            )
+        )
+        if (!blurEnabled) {
+            setRenderEffect(saturation)
+            return
+        }
+
+        val blur = RenderEffect.createBlurEffect(
+            blurRadius,
+            blurRadius,
+            Shader.TileMode.CLAMP
+        )
+        setRenderEffect(RenderEffect.createChainEffect(saturation, blur))
     }
 }

@@ -100,6 +100,7 @@ jobs:
 
           Highlights:
           - Liquid Glass UI with live backdrop blur on Android 12+, custom theme colors, and a custom background image
+          - Gaussian blur has its own switch in Appearance (Android 12+, while Liquid Glass is enabled)
           - Built-in terminal with User, ADB, ADB Shell, and Root modes
           - Terminal prompt shows the current directory and updates after cd
           - "su" switches to Root; terminal sessions survive Home/Terminal tab switches

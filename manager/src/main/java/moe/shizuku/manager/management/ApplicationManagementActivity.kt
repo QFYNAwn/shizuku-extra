@@ -2,15 +2,14 @@ package moe.shizuku.manager.management
 
 import android.os.Bundle
 import android.util.TypedValue
-import android.view.MenuItem
+import android.view.Menu
 import android.widget.Toast
+import androidx.appcompat.widget.SearchView
 import androidx.recyclerview.widget.RecyclerView.AdapterDataObserver
-import moe.shizuku.manager.Helps
 import moe.shizuku.manager.R
 import moe.shizuku.manager.app.AppBarActivity
 import moe.shizuku.manager.authorization.AuthorizationManager
 import moe.shizuku.manager.databinding.AppsActivityBinding
-import moe.shizuku.manager.utils.CustomTabsHelper
 import rikka.lifecycle.Status
 import rikka.recyclerview.addEdgeSpacing
 import rikka.recyclerview.fixEdgeEffect
@@ -21,6 +20,10 @@ class ApplicationManagementActivity : AppBarActivity() {
 
     private val viewModel by appsViewModel()
     private val adapter = AppsAdapter()
+    private lateinit var binding: AppsActivityBinding
+    private var allItems: List<AppItem> = emptyList()
+    private var filter = AppFilter.ALL
+    private var searchQuery = ""
 
     private val binderDeadListener = Shizuku.OnBinderDeadListener {
         if (!isFinishing) {
@@ -36,7 +39,7 @@ class ApplicationManagementActivity : AppBarActivity() {
             return
         }
 
-        val binding = AppsActivityBinding.inflate(layoutInflater)
+        binding = AppsActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
@@ -46,7 +49,8 @@ class ApplicationManagementActivity : AppBarActivity() {
         viewModel.packages.observe(this) {
             when (it.status) {
                 Status.SUCCESS -> {
-                    adapter.updateData(it.data)
+                    allItems = it.data
+                    applyFilter(scrollToTop = true)
                 }
                 Status.ERROR -> {
                     finish()
@@ -59,9 +63,6 @@ class ApplicationManagementActivity : AppBarActivity() {
                 }
             }
         }
-        if (viewModel.packages.value == null) {
-            viewModel.load()
-        }
 
         val recyclerView = binding.list
         recyclerView.adapter = adapter
@@ -70,11 +71,46 @@ class ApplicationManagementActivity : AppBarActivity() {
 
         adapter.registerAdapterDataObserver(object : AdapterDataObserver() {
             override fun onItemRangeChanged(positionStart: Int, itemCount: Int, payload: Any?) {
-                viewModel.load(true)
+                binding.list.post { applyFilter() }
             }
         })
 
+        applyFilter(scrollToTop = true)
+        if (viewModel.packages.value == null) {
+            viewModel.load()
+        }
+
         Shizuku.addBinderDeadListener(binderDeadListener)
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.app_management, menu)
+        val searchItem = menu.findItem(R.id.action_search)
+        val searchView = searchItem?.actionView as? SearchView
+        searchView?.let { view ->
+            view.queryHint = getString(R.string.app_management_search_hint)
+            view.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+                override fun onQueryTextSubmit(query: String?): Boolean {
+                    searchQuery = query.orEmpty()
+                    applyFilter(scrollToTop = true)
+                    return true
+                }
+
+                override fun onQueryTextChange(newText: String?): Boolean {
+                    searchQuery = newText.orEmpty()
+                    applyFilter(scrollToTop = true)
+                    return true
+                }
+            })
+            view.setOnCloseListener {
+                searchQuery = ""
+                view.setQuery("", false)
+                applyFilter(scrollToTop = true)
+                updateModeSubtitle()
+                false
+            }
+        }
+        return true
     }
 
     override fun onDestroy() {
@@ -85,9 +121,53 @@ class ApplicationManagementActivity : AppBarActivity() {
 
     override fun onResume() {
         super.onResume()
-        AuthorizationManager.invalidateGrantedCache()
         updateModeSubtitle()
-        adapter.notifyDataSetChanged()
+        if (this::binding.isInitialized) {
+            applyFilter()
+        }
+    }
+
+    private fun applyFilter(scrollToTop: Boolean = false) {
+        if (isFinishing || isDestroyed) return
+
+        val authorized = HashMap<Int, Boolean>()
+        fun isAuthorized(item: AppItem): Boolean = authorized.getOrPut(item.uid) {
+            AuthorizationManager.granted(item.packageName, item.uid)
+        }
+
+        val query = searchQuery.trim()
+        val visibleItems = allItems.asSequence()
+            .filter { item ->
+                val matchesQuery = query.isEmpty() ||
+                    item.label.contains(query, ignoreCase = true) ||
+                    item.packageName.contains(query, ignoreCase = true)
+                val matchesFilter = when (filter) {
+                    AppFilter.ALL -> true
+                    AppFilter.AUTHORIZED -> isAuthorized(item)
+                    AppFilter.UNAUTHORIZED -> !isAuthorized(item)
+                }
+                matchesQuery && matchesFilter
+            }
+            .sortedWith(
+                compareByDescending<AppItem> { isAuthorized(it) }
+                    .thenBy { it.isSystem }
+                    .thenBy { it.packageName }
+                    .thenBy { it.uid }
+            )
+            .toList()
+
+        adapter.updateData(
+            AppListHeader(filter) { newFilter ->
+                if (filter != newFilter) {
+                    filter = newFilter
+                    applyFilter(scrollToTop = true)
+                }
+            },
+            visibleItems
+        )
+        if (scrollToTop) {
+            binding.list.scrollToPosition(0)
+        }
     }
 
     private fun updateModeSubtitle() {

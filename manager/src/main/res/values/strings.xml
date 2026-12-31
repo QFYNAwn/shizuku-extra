@@ -71,14 +71,14 @@
         <item quantity="other"><![CDATA[Authorized %d applications]]></item>
     </plurals>
     <string name="home_app_management_view_authorized_apps"><![CDATA[Tap to manage authorized apps]]></string>
-    <string name="home_app_management_empty">No installed applications found.</string>
+    <string name="home_app_management_empty">No applications to show.</string>
 
     <!-- Home - Learn more -->
     <string name="home_learn_more_title">Learn Shizuku</string>
     <string name="home_learn_more_description">Learn how to develop with Shizuku</string>
     <string name="home_learn_more_extra_title">Learn Shizuku Extra</string>
     <string name="home_learn_more_extra_description">About this fork and its features</string>
-    <string name="home_learn_more_extra_dialog_message"><![CDATA[<p><b>Shizuku Extra</b> is an independently versioned fork of Shizuku maintained by QFYNAwn. It adds a clearer Liquid Glass look with separate Gaussian blur, refraction, and flowing-light switches, custom theme colors, a custom background image, and a built-in terminal. Swipe left or right above the bottom navigation to switch between Home and Terminal.</p><p>The terminal supports user, ADB, ADB Shell, and root modes, shows the current working directory, follows the service identity automatically, and can switch to a local root shell with <b>su</b>.</p><p>The application authorization list shows every installed app. The available ADB-start or root-start button follows the current Shizuku start mode; apps need to declare a Shizuku API permission to use the grant. Run only one Shizuku service at a time.</p>]]></string>
+    <string name="home_learn_more_extra_dialog_message"><![CDATA[<p><b>Shizuku Extra</b> is an independently versioned fork of Shizuku maintained by QFYNAwn. It adds a clearer Liquid Glass look with separate Gaussian blur, refraction, and flowing-light switches, custom theme colors, a custom background image, and a built-in terminal. Swipe left or right above the bottom navigation to switch between Home and Terminal.</p><p>The terminal supports user, ADB, ADB Shell, and root modes, shows the current working directory, follows the service identity automatically, and can switch to a local root shell with <b>su</b>.</p><p>The application authorization list shows every installed app, with search, All / Authorized / Unauthorized filters, and authorized apps pinned first. The available ADB-start or root-start button follows the current Shizuku start mode; apps need to declare a Shizuku API permission to use the grant. Run only one Shizuku service at a time.</p>]]></string>
 
     <string name="local_network_permission_denied_title">Local network access required</string>
     <string name="local_network_permission_denied_message">Shizuku Extra needs local network access to find the wireless debugging pairing service. Allow the nearby/local network permission in the app settings.</string>
@@ -101,6 +101,11 @@
     <string name="app_management_authorize_root">Authorize (Root start)</string>
     <string name="app_management_authorized_adb">✓ Authorized (ADB start)</string>
     <string name="app_management_authorized_root">✓ Authorized (Root start)</string>
+    <string name="app_management_search">Search applications</string>
+    <string name="app_management_search_hint">Search app name or package</string>
+    <string name="app_management_filter_all">All</string>
+    <string name="app_management_filter_authorized">Authorized</string>
+    <string name="app_management_filter_unauthorized">Unauthorized</string>
 
     <!-- Terminal -->
     <string name="home_terminal_title">Use Shizuku in terminal apps</string>

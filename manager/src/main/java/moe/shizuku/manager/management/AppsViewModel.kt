@@ -1,7 +1,7 @@
 package moe.shizuku.manager.management
 
 import android.content.Context
-import android.content.pm.PackageInfo
+import android.content.pm.ApplicationInfo
 import androidx.activity.ComponentActivity
 import androidx.annotation.MainThread
 import androidx.fragment.app.Fragment
@@ -13,6 +13,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import moe.shizuku.manager.authorization.AuthorizationManager
+import moe.shizuku.manager.utils.ShizukuSystemApis
+import moe.shizuku.manager.utils.UserHandleCompat
 import rikka.lifecycle.Resource
 import rikka.lifecycle.activityViewModels
 import rikka.lifecycle.viewModels
@@ -25,8 +27,10 @@ fun Fragment.appsViewModel() = activityViewModels { AppsViewModel(requireContext
 
 class AppsViewModel(context: Context) : ViewModel() {
 
-    private val _packages = MutableLiveData<Resource<List<PackageInfo>>>()
-    val packages = _packages as LiveData<Resource<List<PackageInfo>>>
+    private val context = context.applicationContext
+
+    private val _packages = MutableLiveData<Resource<List<AppItem>>>()
+    val packages = _packages as LiveData<Resource<List<AppItem>>>
 
     private val _grantedCount = MutableLiveData<Resource<Int>>()
     val grantedCount = _grantedCount as LiveData<Resource<Int>>
@@ -34,14 +38,46 @@ class AppsViewModel(context: Context) : ViewModel() {
     fun load(onlyCount: Boolean = false) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val list: MutableList<PackageInfo> = ArrayList()
-                var count = 0
                 AuthorizationManager.invalidateGrantedCache()
-                for (pi in AuthorizationManager.getPackages()) {
-                    list.add(pi)
-                    if (AuthorizationManager.granted(pi.packageName, pi.applicationInfo!!.uid)) count++
+                val packages = AuthorizationManager.getPackages()
+                val list = if (onlyCount) null else ArrayList<AppItem>(packages.size)
+                val pm = context.packageManager
+                val myUserId = UserHandleCompat.myUserId()
+                var count = 0
+                for (pi in packages) {
+                    val ai = pi.applicationInfo ?: continue
+                    if (AuthorizationManager.granted(pi.packageName, ai.uid)) count++
+
+                    if (list != null) {
+                        val userId = UserHandleCompat.getUserId(ai.uid)
+                        val baseLabel = try {
+                            ai.loadLabel(pm).toString()
+                        } catch (_: Throwable) {
+                            pi.packageName
+                        }
+                        val label = if (userId != myUserId) {
+                            val userName = try {
+                                ShizukuSystemApis.getUserInfo(userId).name
+                            } catch (_: Throwable) {
+                                userId.toString()
+                            }
+                            "$baseLabel - $userName ($userId)"
+                        } else {
+                            baseLabel
+                        }
+                        list.add(
+                            AppItem(
+                                packageInfo = pi,
+                                label = label,
+                                packageName = pi.packageName,
+                                uid = ai.uid,
+                                hasShizukuApi = AuthorizationManager.isShizukuClient(pi),
+                                isSystem = (ai.flags and ApplicationInfo.FLAG_SYSTEM) != 0
+                            )
+                        )
+                    }
                 }
-                if (!onlyCount) _packages.postValue(Resource.success(list))
+                if (list != null) _packages.postValue(Resource.success(list))
                 _grantedCount.postValue(Resource.success(count))
             } catch (e: CancellationException) {
 

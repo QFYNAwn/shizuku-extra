@@ -1,6 +1,5 @@
 package moe.shizuku.manager.management
 
-import android.content.pm.PackageInfo
 import android.text.method.LinkMovementMethod
 import android.view.LayoutInflater
 import android.view.View
@@ -17,18 +16,16 @@ import moe.shizuku.manager.authorization.AuthorizationManager
 import moe.shizuku.manager.databinding.AppListItemBinding
 import moe.shizuku.manager.ktx.toHtml
 import moe.shizuku.manager.utils.AppIconCache
-import moe.shizuku.manager.utils.ShizukuSystemApis
-import moe.shizuku.manager.utils.UserHandleCompat
 import rikka.html.text.HtmlCompat
 import rikka.recyclerview.BaseViewHolder
 import rikka.recyclerview.BaseViewHolder.Creator
 import rikka.shizuku.Shizuku
 
-class AppViewHolder(private val binding: AppListItemBinding) : BaseViewHolder<PackageInfo>(binding.root), View.OnClickListener {
+class AppViewHolder(private val binding: AppListItemBinding) : BaseViewHolder<AppItem>(binding.root), View.OnClickListener {
 
     companion object {
         @JvmField
-        val CREATOR = Creator<PackageInfo> { inflater: LayoutInflater, parent: ViewGroup? -> AppViewHolder(AppListItemBinding.inflate(inflater, parent, false)) }
+        val CREATOR = Creator<AppItem> { inflater: LayoutInflater, parent: ViewGroup? -> AppViewHolder(AppListItemBinding.inflate(inflater, parent, false)) }
     }
 
 
@@ -47,8 +44,8 @@ class AppViewHolder(private val binding: AppListItemBinding) : BaseViewHolder<Pa
     }
 
     private inline val packageName get() = data.packageName
-    private inline val ai get() = data.applicationInfo!!
-    private inline val uid get() = ai.uid
+    private inline val ai get() = data.packageInfo.applicationInfo!!
+    private inline val uid get() = data.uid
 
     private var loadIconJob: Job? = null
 
@@ -137,22 +134,15 @@ class AppViewHolder(private val binding: AppListItemBinding) : BaseViewHolder<Pa
     }
 
     override fun onBind() {
-        val pm = itemView.context.packageManager
-        val userId = UserHandleCompat.getUserId(uid)
-        icon.setImageDrawable(ai.loadIcon(pm))
-        name.text = if (userId != UserHandleCompat.myUserId()) {
-            val userInfo = ShizukuSystemApis.getUserInfo(userId)
-            "${ai.loadLabel(pm)} - ${userInfo.name} ($userId)"
-        } else {
-            ai.loadLabel(pm)
-        }
-        pkg.text = ai.packageName
+        icon.setImageDrawable(ai.loadIcon(itemView.context.packageManager))
+        name.text = data.label
+        pkg.text = packageName
         root.visibility = if (ai.metaData != null && ai.metaData.getBoolean("moe.shizuku.client.V3_REQUIRES_ROOT")) View.VISIBLE else View.GONE
         binding.noShizukuApi.visibility =
-            if (AuthorizationManager.isShizukuClient(data)) View.GONE else View.VISIBLE
+            if (data.hasShizukuApi) View.GONE else View.VISIBLE
         updateAuthorizationViews()
 
-        loadIconJob = AppIconCache.loadIconBitmapAsync(context, ai, ai.uid / 100000, icon)
+        loadIconJob = AppIconCache.loadIconBitmapAsync(context, ai, uid / 100000, icon)
     }
 
     override fun onBind(payloads: List<Any>) {

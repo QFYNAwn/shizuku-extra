@@ -104,7 +104,7 @@ jobs:
           - Reduced grey fill and grey navigation selection
           - Gaussian backdrop blur behind glass surfaces on Android 12+
           - Flowing light sweep with its own switch under Settings -> Appearance -> Liquid glass
-          - Application authorization now lists every installed app; ADB-start and root-start buttons follow the current Shizuku start mode, and apps without a Shizuku API permission are marked
+          - Application authorization now lists every installed app, supports search and All / Authorized / Unauthorized filters, pins authorized apps first, and offers ADB-start and root-start buttons for the current start mode; apps without a Shizuku API permission are marked
           - Glass bottom navigation; tinted glass terminal surface
           - Smooth horizontal slide transition between Home and Terminal tabs
           - Swipe left or right above the bottom navigation to switch between Home and Terminal

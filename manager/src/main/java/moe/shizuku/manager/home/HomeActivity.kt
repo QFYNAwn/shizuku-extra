@@ -88,7 +88,7 @@ abstract class HomeActivity : AppBarActivity() {
 
     private val binderReceivedListener = Shizuku.OnBinderReceivedListener {
         checkServerStatus()
-        appsModel.load()
+        appsModel.load(onlyCount = true)
     }
 
     private val binderDeadListener = Shizuku.OnBinderDeadListener {

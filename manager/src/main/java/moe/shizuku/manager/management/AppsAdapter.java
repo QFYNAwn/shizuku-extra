@@ -1,7 +1,5 @@
 package moe.shizuku.manager.management;
 
-import android.content.pm.PackageInfo;
-
 import java.util.List;
 
 import rikka.recyclerview.BaseRecyclerViewAdapter;
@@ -12,14 +10,23 @@ public class AppsAdapter extends BaseRecyclerViewAdapter<ClassCreatorPool> {
     public AppsAdapter() {
         super();
 
-        getCreatorPool().putRule(PackageInfo.class, AppViewHolder.CREATOR);
+        getCreatorPool().putRule(AppItem.class, AppViewHolder.CREATOR);
+        getCreatorPool().putRule(AppListHeader.class, AppListHeaderViewHolder.CREATOR);
         getCreatorPool().putRule(Object.class, EmptyViewHolder.CREATOR);
         setHasStableIds(true);
     }
 
     @Override
     public long getItemId(int position) {
-        return getItemAt(position).hashCode();
+        Object item = getItemAt(position);
+        if (item instanceof AppListHeader) {
+            return Long.MIN_VALUE;
+        }
+        if (item instanceof AppItem) {
+            AppItem app = (AppItem) item;
+            return (app.getPackageName().hashCode() * 31L) ^ app.getUid();
+        }
+        return Long.MIN_VALUE + 1L;
     }
 
     @Override
@@ -27,8 +34,9 @@ public class AppsAdapter extends BaseRecyclerViewAdapter<ClassCreatorPool> {
         return new ClassCreatorPool();
     }
 
-    public void updateData(List<PackageInfo> data) {
+    public void updateData(AppListHeader header, List<AppItem> data) {
         getItems().clear();
+        getItems().add(header);
         if (data.isEmpty()) {
             getItems().add(new Object());
         } else {

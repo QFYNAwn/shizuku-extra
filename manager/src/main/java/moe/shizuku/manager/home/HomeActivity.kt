@@ -19,11 +19,15 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.view.animation.PathInterpolator
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.color.MaterialColors
 import moe.shizuku.manager.R
@@ -64,6 +68,9 @@ abstract class HomeActivity : AppBarActivity() {
     }
 
     private lateinit var binding: HomeActivityBinding
+    private var appBarLayout: AppBarLayout? = null
+    private var originalAppBarBackground: Drawable? = null
+    private var originalAppBarElevation = 0f
 
     private var pendingLocalNetworkAction: LocalNetworkAction? = null
     private val localNetworkPermissionLauncher = registerForActivityResult(
@@ -114,6 +121,9 @@ abstract class HomeActivity : AppBarActivity() {
 
         binding = HomeActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        appBarLayout = findViewById(R.id.toolbar_container)
+        originalAppBarBackground = appBarLayout?.background
+        originalAppBarElevation = appBarLayout?.elevation ?: 0f
 
         setupWindowInsets()
         setupTabs()
@@ -215,6 +225,7 @@ abstract class HomeActivity : AppBarActivity() {
         binding.liquidGlassBackdrop.setBlurEnabled(ThemeHelper.isLiquidGlassBlurEnabled(this))
         binding.liquidGlassBackdrop.setRefractionEnabled(ThemeHelper.isLiquidGlassRefractionEnabled(this))
         binding.liquidGlassBackdrop.setGlassEnabled(enabled)
+        applyLiquidGlassAppBar(enabled)
         if (enabled) {
             binding.bottomNavigation.setCardBackgroundColor(Color.TRANSPARENT)
         } else if (!ThemeBackground.hasBackground(this)) {
@@ -225,6 +236,31 @@ abstract class HomeActivity : AppBarActivity() {
                     Color.LTGRAY
                 )
             )
+        }
+    }
+
+    private fun applyLiquidGlassAppBar(enabled: Boolean) {
+        val appBar = appBarLayout ?: return
+        if (enabled) {
+            val surface = MaterialColors.getColor(
+                this,
+                com.google.android.material.R.attr.colorSurface,
+                Color.BLACK
+            )
+            val darkSurface = ColorUtils.calculateLuminance(surface) < 0.5
+            val topAlpha = if (darkSurface) 0.50f else 0.60f
+            val bottomAlpha = if (darkSurface) 0.0f else 0.08f
+            appBar.background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(
+                    ColorUtils.setAlphaComponent(surface, (topAlpha * 255f).toInt()),
+                    ColorUtils.setAlphaComponent(surface, (bottomAlpha * 255f).toInt())
+                )
+            )
+            appBar.elevation = 0f
+        } else {
+            appBar.background = originalAppBarBackground
+            appBar.elevation = originalAppBarElevation
         }
     }
 

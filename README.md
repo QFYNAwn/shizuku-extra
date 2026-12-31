@@ -6,11 +6,11 @@
 
 Shizuku Extra is an independently versioned fork of [Shizuku](https://github.com/RikkaApps/Shizuku) for Android. It keeps Shizuku's privileged-app model while adding a clearer Liquid Glass interface, appearance customization, and a built-in terminal.
 
-The latest stable release is **v1.0.3**. The first stable release, v1.0.0, was renamed from v0.1.0beta.
+The latest stable release is **v1.0.4**. The first stable release, v1.0.0, was renamed from v0.1.0beta.
 
 ## Highlights
 
-- **Liquid Glass UI**: transparent glass surfaces, live backdrop blur with separate Gaussian blur and refraction switches (Android 12+/13+), plus bottom Home / Terminal navigation with a horizontal slide transition.
+- **Liquid Glass UI**: transparent glass surfaces, a translucent app bar instead of a solid top block, live backdrop blur with separate Gaussian blur and refraction switches (Android 12+/13+), plus bottom Home / Terminal navigation with a horizontal slide transition.
 - **Terminal**: User, ADB, ADB Shell, and Root modes; a prompt that shows the current directory; terminal sessions survive tab switches; `su` switches to Root.
 - **Appearance**: custom theme colors generated from a picked color, plus a custom background image.
 - **App authorization**: standard apps that request the official Shizuku API permission can be authorized alongside apps using Shizuku Extra's own permission.

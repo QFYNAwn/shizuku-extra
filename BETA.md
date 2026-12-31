@@ -43,20 +43,20 @@ gh secret set BETA_KEY_PASSWORD --repo QFYNAwn/shizuku-extra --body '<key-passwo
 
 ## 发布正式版
 
-1. 把根目录 `build.gradle` 的 `versionName` 设为与 tag 相同的正式版本号（例如 `v1.0.3`），提交并推送到默认分支。
-2. 在仓库打开 **Actions → Release → Run workflow**，填写 tag（例如 `v1.0.3`）。工作流会校验 tag 与 `versionName` 一致，并拒绝已存在的 tag 或 Release。
+1. 把根目录 `build.gradle` 的 `versionName` 设为与 tag 相同的正式版本号（例如 `v1.0.4`），提交并推送到默认分支。
+2. 在仓库打开 **Actions → Release → Run workflow**，填写 tag（例如 `v1.0.4`）。工作流会校验 tag 与 `versionName` 一致，并拒绝已存在的 tag 或 Release。
 3. 工作流会用现有签名密钥构建 `:manager:assembleRelease`，上传 `shizuku-extra-<tag>.apk` artifact，并创建同名 tag 和**正式 Release**（标记为 latest，不是 prerelease）。
 4. 或使用命令行触发：
 
 ```bash
-gh workflow run release.yml --repo QFYNAwn/shizuku-extra --ref master -f tag=v1.0.3
+gh workflow run release.yml --repo QFYNAwn/shizuku-extra --ref master -f tag=v1.0.4
 gh run watch --repo QFYNAwn/shizuku-extra
 ```
 
 ## 发布 beta
 
 1. 把改动推送到仓库的**默认分支**（通常是 `master`）。`workflow_dispatch` 工作流必须存在于默认分支，Actions 页面才会出现 **Run workflow** 按钮。
-2. 在仓库打开 **Actions → Beta release → Run workflow**，填写 tag（必须包含 `beta`，例如 `beta-1` 或 `v1.0.4beta`）。
+2. 在仓库打开 **Actions → Beta release → Run workflow**，填写 tag（必须包含 `beta`，例如 `beta-1` 或 `v1.0.5beta`）。
 3. 工作流会：
    - 用现有签名密钥构建 `:manager:assembleRelease`；
    - 上传 `shizuku-extra-<tag>.apk` artifact；
@@ -64,13 +64,13 @@ gh run watch --repo QFYNAwn/shizuku-extra
 4. 或使用命令行触发：
 
 ```bash
-gh workflow run beta-release.yml --repo QFYNAwn/shizuku-extra --ref master -f tag=v1.0.4beta
+gh workflow run beta-release.yml --repo QFYNAwn/shizuku-extra --ref master -f tag=v1.0.5beta
 gh run watch --repo QFYNAwn/shizuku-extra
 ```
 
 每次发布请使用新的 tag 和新的提交（APK 的 versionCode 来自 git 提交数）。tag 已存在时工作流会直接失败，不会覆盖已有 Release。
 
-应用的显示版本在根目录 `build.gradle` 的 `versionName` 中维护，当前为 `v1.0.3`；`versionCode` 保持递增，便于覆盖安装之前的版本。
+应用的显示版本在根目录 `build.gradle` 的 `versionName` 中维护，当前为 `v1.0.4`；`versionCode` 保持递增，便于覆盖安装之前的版本。
 
 普通 push 由 `.github/workflows/app.yml` 负责编译检查；这个工作流在非上游仓库上不会尝试使用官方的签名 secrets，release 会退回 debug 签名，仅用于验证能编译通过。
 
@@ -86,6 +86,7 @@ gh run watch --repo QFYNAwn/shizuku-extra
 - 首页底部的“了解 Shizuku Extra”打开应用内简介；右上角三点菜单的“关于”中的 GitHub 链接指向 `QFYNAwn/shizuku-extra`。
 - 底部是 **首页 / 终端** 两个按钮；终端已从首页卡片移到底部导航，切换时终端会话保持，页面使用横向滑动过渡。
 - 进入 **设置 → 界面外观 → 液态玻璃** 打开效果；首页、终端和底部导航会使用液态玻璃，其他界面保持原样。
+- 液态玻璃开启时，顶部标题栏使用半透明主题渐变，背景会透出，不再是实心黑块。
 - 高斯模糊：在 **设置 → 界面外观** 的“液态玻璃”下方有独立的“高斯模糊”开关（Android 12+；关闭液态玻璃时该开关不可用）。
 - 折射效果：在 **设置 → 界面外观** 的“液态玻璃”下方有独立的“折射效果”开关（Android 13+；关闭液态玻璃时该开关不可用）。
 - 液态玻璃：去掉卡片底部的灰色覆盖，降低白色填充，背景改用更明亮的极光色并增加实时高斯模糊（Android 12 及以上；旧系统保留颜色和半透明效果）。

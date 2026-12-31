@@ -49,7 +49,7 @@ class ApplicationManagementActivity : AppBarActivity() {
         viewModel.packages.observe(this) {
             when (it.status) {
                 Status.SUCCESS -> {
-                    allItems = it.data
+                    allItems = it.data ?: emptyList()
                     applyFilter(scrollToTop = true)
                 }
                 Status.ERROR -> {

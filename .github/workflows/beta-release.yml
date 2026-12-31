@@ -107,7 +107,7 @@ jobs:
           - Application authorization now lists every installed app, supports search and All / Authorized / Unauthorized filters, pins authorized apps first, and offers ADB-start and root-start buttons for the current start mode; apps without a Shizuku API permission are marked
           - Glass bottom navigation; tinted glass terminal surface
           - Smooth horizontal slide transition between Home and Terminal tabs
-          - Swipe left or right above the bottom navigation to switch between Home and Terminal
+          - Swipe left or right over the Home card list or Terminal content to switch between Home and Terminal, including when started on a scrollable list or terminal output
           - Liquid Glass with a custom background image is now cached as a pre-blurred backdrop and drawn with the refraction shader, so switching terminal modes no longer shows a sharp rectangular tile
           - Custom theme color: pick an accent color and generate a full Material color scheme (Android 12+)
           - Custom theme overrides system theme color; the system theme color option is hidden while active and restored when custom is disabled

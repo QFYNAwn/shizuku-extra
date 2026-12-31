@@ -104,7 +104,7 @@ jobs:
           - Liquid Glass refraction can be toggled separately in Appearance (Android 13+, while Liquid Glass is enabled)
           - Flowing light sweep can be toggled separately in Appearance (while Liquid Glass is enabled)
           - App authorization lists every installed app with search and All / Authorized / Unauthorized filters, pins authorized apps first, and shows authorization buttons for the current ADB/root start mode
-          - Swipe left or right above the bottom navigation to switch between Home and Terminal
+          - Swipe left or right over the Home card list or Terminal content to switch between Home and Terminal, including when started on a scrollable list or terminal output
           - Built-in terminal with User, ADB, ADB Shell, and Root modes
           - Terminal prompt shows the current directory and updates after cd
           - "su" switches to Root; terminal sessions survive Home/Terminal tab switches

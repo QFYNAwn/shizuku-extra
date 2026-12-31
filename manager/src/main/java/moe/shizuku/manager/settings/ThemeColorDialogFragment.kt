@@ -3,6 +3,8 @@ package moe.shizuku.manager.settings
 import android.app.Dialog
 import android.graphics.Color
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.widget.SeekBar
 import androidx.core.os.bundleOf
 import androidx.fragment.app.DialogFragment
@@ -80,10 +82,14 @@ class ThemeColorDialogFragment : DialogFragment() {
             .setView(binding.root)
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.custom_theme_apply) { _, _ ->
-                parentFragmentManager.setFragmentResult(
-                    RESULT_KEY,
-                    bundleOf(EXTRA_COLOR to selectedColor)
-                )
+                // Dismiss first: applying the color recreates the activity, and an
+                // undismissed dialog would otherwise be restored afterwards.
+                val resultManager = parentFragmentManager
+                val result = bundleOf(EXTRA_COLOR to selectedColor)
+                dismissAllowingStateLoss()
+                Handler(Looper.getMainLooper()).post {
+                    resultManager.setFragmentResult(RESULT_KEY, result)
+                }
             }
             .create()
     }

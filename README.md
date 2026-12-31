@@ -6,7 +6,7 @@
 
 Shizuku Extra is an independently versioned fork of [Shizuku](https://github.com/RikkaApps/Shizuku) for Android. It keeps Shizuku's privileged-app model while adding a clearer Liquid Glass interface, appearance customization, and a built-in terminal.
 
-The latest stable release is **v1.0.1**. The first stable release, v1.0.0, was renamed from v0.1.0beta.
+The latest stable release is **v1.0.2**. The first stable release, v1.0.0, was renamed from v0.1.0beta.
 
 ## Highlights
 

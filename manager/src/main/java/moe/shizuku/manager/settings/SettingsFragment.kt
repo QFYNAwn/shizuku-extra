@@ -32,7 +32,6 @@ import moe.shizuku.manager.ktx.isComponentEnabled
 import moe.shizuku.manager.ktx.setComponentEnabled
 import moe.shizuku.manager.ktx.toHtml
 import moe.shizuku.manager.receiver.BootCompleteReceiver
-import moe.shizuku.manager.utils.CustomTabsHelper
 import rikka.core.util.ResourceUtils
 import rikka.material.app.LocaleDelegate
 import rikka.recyclerview.addEdgeSpacing
@@ -50,7 +49,6 @@ class SettingsFragment : PreferenceFragmentCompat() {
     private lateinit var blackNightThemePreference: TwoStatePreference
     private lateinit var startOnBootPreference: TwoStatePreference
     private lateinit var startupPreference: PreferenceCategory
-    private lateinit var translationPreference: Preference
     private lateinit var translationContributorsPreference: Preference
     private lateinit var useSystemColorPreference: TwoStatePreference
     private lateinit var customThemePreference: TwoStatePreference
@@ -78,7 +76,6 @@ class SettingsFragment : PreferenceFragmentCompat() {
         blackNightThemePreference = findPreference(KEY_BLACK_NIGHT_THEME)!!
         startOnBootPreference = findPreference(KEEP_START_ON_BOOT)!!
         startupPreference = findPreference("startup")!!
-        translationPreference = findPreference("translation")!!
         translationContributorsPreference = findPreference("translation_contributors")!!
         useSystemColorPreference = findPreference(KEY_USE_SYSTEM_COLOR)!!
         customThemePreference = findPreference(KEY_CUSTOM_THEME)!!
@@ -178,6 +175,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
                 this
             ) { _, result ->
                 val color = result.getInt(ThemeColorDialogFragment.EXTRA_COLOR)
+                childFragmentManager.clearFragmentResult(ThemeColorDialogFragment.RESULT_KEY)
                 ThemeHelper.setCustomThemeColor(context, color)
                 ThemeHelper.setCustomThemeEnabled(context, true)
                 activity?.recreate()
@@ -206,13 +204,6 @@ class SettingsFragment : PreferenceFragmentCompat() {
                     Toast.LENGTH_SHORT
                 ).show()
             }
-            true
-        }
-
-        translationPreference.summary =
-            context.getString(R.string.settings_translation_summary, context.getString(R.string.app_name))
-        translationPreference.setOnPreferenceClickListener {
-            CustomTabsHelper.launchUrlOrCopy(context, context.getString(R.string.translation_url))
             true
         }
 

@@ -24,7 +24,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:duplicateParentState="true"
-            android:text="@string/home_learn_more_title" />
+            android:text="@string/home_learn_more_extra_title" />
 
         <TextView
             android:id="@android:id/text2"
@@ -32,7 +32,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:duplicateParentState="true"
-            android:text="@string/home_learn_more_description" />
+            android:text="@string/home_learn_more_extra_description" />
 
     </LinearLayout>
 

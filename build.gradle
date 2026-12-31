@@ -29,5 +29,5 @@ def gitCommitCount = Integer.parseInt('git rev-list --count HEAD'.execute([], pr
 ext {
     // Shizuku Extra has its own version name; versionCode stays monotonic for updates.
     versionCode = gitCommitCount
-    versionName = "v0.0.8beta"
+    versionName = "v0.0.9beta"
 }

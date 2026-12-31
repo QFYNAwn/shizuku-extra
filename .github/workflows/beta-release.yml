@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag, must contain beta (for example: beta-1 or v0.0.8beta)'
+        description: 'Release tag, must contain beta (for example: beta-1 or v0.0.9beta)'
         required: true
         type: string
 
@@ -29,7 +29,7 @@ jobs:
       - name: Validate tag
         run: |
           if [[ ! "$TAG" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || [[ ! "$TAG" =~ beta ]]; then
-            echo "tag must be a valid git tag containing 'beta' (for example: beta-1 or v0.0.8beta)" >&2
+            echo "tag must be a valid git tag containing 'beta' (for example: beta-1 or v0.0.9beta)" >&2
             exit 1
           fi
           if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null 2>&1; then
@@ -111,6 +111,9 @@ jobs:
           - Terminal defaults to ADB root when Shizuku Extra is started with root and follows service identity changes; su still switches to Root
           - Terminal prompt shows the current working directory and updates after cd
           - App management also recognizes apps that request the official Shizuku API permission; restart the service and target apps after updating, and run only one Shizuku service
+          - Wireless debugging pairing/start now requests Android 16+ local network/Nearby devices access and works when adbd advertises its Wi-Fi address instead of 127.0.0.1
+          - Starting via a computer over USB ADB does not require the local network permission and keeps using the same starter command
+          - "Learn Shizuku Extra" opens an in-app introduction; the About GitHub link now points to QFYNAwn/shizuku-extra
           - Independent application id; can be installed alongside official Shizuku
 
           Build commit: ${GITHUB_SHA}
@@ -118,8 +121,9 @@ jobs:
           Install:
           This beta uses its own application id and signing key, so it can be
           installed alongside the official Shizuku app.
-          Shizuku Extra is an independent manager/service; apps already integrated
-          with official Shizuku keep using the official app.
+          Shizuku Extra is an independent manager/service. It can authorize standard
+          Shizuku apps; run only one Shizuku service at a time because the
+          authorization configuration is shared with official Shizuku.
           EOF
           gh release create "$TAG" "shizuku-extra-${TAG}.apk" \
             --target "$GITHUB_SHA" \

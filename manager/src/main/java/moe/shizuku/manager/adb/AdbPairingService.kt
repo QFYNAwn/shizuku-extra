@@ -142,7 +142,7 @@ class AdbPairingService : Service() {
 
     private fun onInput(code: String, port: Int): Notification {
         GlobalScope.launch(Dispatchers.IO) {
-            val host = "127.0.0.1"
+            val host = adbMdns?.resolvedHost ?: "127.0.0.1"
 
             val key = try {
                 AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getPreferences()), "shizuku")

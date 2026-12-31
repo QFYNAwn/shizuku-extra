@@ -3,10 +3,12 @@ package moe.shizuku.manager.home
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import moe.shizuku.manager.Helps
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import moe.shizuku.manager.R
 import moe.shizuku.manager.databinding.HomeItemContainerBinding
 import moe.shizuku.manager.databinding.HomeLearnMoreBinding
-import moe.shizuku.manager.utils.CustomTabsHelper
+import moe.shizuku.manager.ktx.toHtml
+import rikka.html.text.HtmlCompat
 import rikka.recyclerview.BaseViewHolder
 import rikka.recyclerview.BaseViewHolder.Creator
 
@@ -21,6 +23,16 @@ class LearnMoreViewHolder(binding: HomeLearnMoreBinding, root: View) : BaseViewH
     }
 
     init {
-        root.setOnClickListener { v: View -> CustomTabsHelper.launchUrlOrCopy(v.context, Helps.HOME.get()) }
+        root.setOnClickListener { v: View ->
+            val context = v.context
+            MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.home_learn_more_extra_title)
+                .setMessage(
+                    context.getString(R.string.home_learn_more_extra_dialog_message)
+                        .toHtml(HtmlCompat.FROM_HTML_OPTION_TRIM_WHITESPACE)
+                )
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
+        }
     }
 }

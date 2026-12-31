@@ -65,6 +65,12 @@ class StartWirelessAdbViewHolder(binding: HomeStartWirelessAdbBinding, root: Vie
     }
 
     private fun onAdbClicked(context: Context) {
+        context.asActivity<HomeActivity>().runWithLocalNetworkPermission {
+            startWirelessAdb(context)
+        }
+    }
+
+    private fun startWirelessAdb(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             AdbDialogFragment().show(context.asActivity<FragmentActivity>().supportFragmentManager)
             return
@@ -86,6 +92,13 @@ class StartWirelessAdbViewHolder(binding: HomeStartWirelessAdbBinding, root: Vie
 
     @RequiresApi(Build.VERSION_CODES.R)
     private fun onPairClicked(context: Context) {
+        context.asActivity<HomeActivity>().runWithLocalNetworkPermission {
+            startPairing(context)
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.R)
+    private fun startPairing(context: Context) {
         if ((context.display?.displayId ?: -1) > 0) {
             // Running in a multi-display environment (e.g., Windows Subsystem for Android),
             // pairing dialog can be displayed simultaneously with Shizuku.

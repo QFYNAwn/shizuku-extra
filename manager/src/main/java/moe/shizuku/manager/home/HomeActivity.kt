@@ -3,10 +3,13 @@ package moe.shizuku.manager.home
 import android.animation.ValueAnimator
 import android.content.DialogInterface
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
 import android.os.Build
 import android.os.Process
+import android.provider.Settings
 import android.text.method.LinkMovementMethod
 import android.util.TypedValue
 import android.view.LayoutInflater
@@ -17,6 +20,7 @@ import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.view.animation.PathInterpolator
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -24,6 +28,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.color.MaterialColors
 import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
+import moe.shizuku.manager.adb.LocalNetworkPermission
 import moe.shizuku.manager.app.ThemeBackground
 import moe.shizuku.manager.app.AppBarActivity
 import moe.shizuku.manager.app.ThemeHelper
@@ -53,6 +58,19 @@ abstract class HomeActivity : AppBarActivity() {
     }
 
     private lateinit var binding: HomeActivityBinding
+
+    private var pendingLocalNetworkAction: (() -> Unit)? = null
+    private val localNetworkPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        val action = pendingLocalNetworkAction
+        pendingLocalNetworkAction = null
+        if (granted) {
+            action?.invoke()
+        } else if (!isFinishing && !isDestroyed) {
+            showLocalNetworkPermissionDeniedDialog()
+        }
+    }
 
     private val binderReceivedListener = Shizuku.OnBinderReceivedListener {
         checkServerStatus()
@@ -117,6 +135,30 @@ abstract class HomeActivity : AppBarActivity() {
         Shizuku.addBinderReceivedListenerSticky(binderReceivedListener)
         Shizuku.addBinderDeadListener(binderDeadListener)
         selectTab(currentTab, initial = true)
+    }
+
+    fun runWithLocalNetworkPermission(action: () -> Unit) {
+        val permission = LocalNetworkPermission.required()
+        if (permission == null || checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) {
+            action()
+            return
+        }
+        pendingLocalNetworkAction = action
+        localNetworkPermissionLauncher.launch(permission)
+    }
+
+    private fun showLocalNetworkPermissionDeniedDialog() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.local_network_permission_denied_title)
+            .setMessage(R.string.local_network_permission_denied_message)
+            .setPositiveButton(R.string.local_network_permission_open_settings) { _, _ ->
+                startActivity(Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", packageName, null)
+                ))
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     override fun onResume() {
@@ -331,7 +373,7 @@ abstract class HomeActivity : AppBarActivity() {
                 binding.sourceCode.movementMethod = LinkMovementMethod.getInstance()
                 binding.sourceCode.text = getString(
                     R.string.about_view_source_code,
-                    "<b><a href=\"https://github.com/RikkaApps/Shizuku\">GitHub</a></b>"
+                    "<b><a href=\"https://github.com/QFYNAwn/shizuku-extra\">GitHub</a></b>"
                 ).toHtml()
                 binding.icon.setImageBitmap(
                     AppIconCache.getOrLoadBitmap(

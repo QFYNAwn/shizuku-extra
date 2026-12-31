@@ -1,12 +1,12 @@
-# Shizuku Extra Beta
+# Shizuku Extra 发布与安装说明
 
-此仓库是从 RikkaApps/Shizuku 迁移过来的独立私有仓库，不再处于 GitHub fork network 中。应用使用独立包名 `io.github.qfynawn.shizukuextra` 和独立权限命名空间。
+此仓库是从 RikkaApps/Shizuku 迁移过来的独立仓库，不再处于 GitHub fork network 中。应用使用独立包名 `io.github.qfynawn.shizukuextra` 和独立权限命名空间。
 
-这个仓库的 beta 测试包由 `.github/workflows/beta-release.yml` 构建并发布到 GitHub Releases（预发布）。私有仓库的 Releases 只有协作者可见；给测试者安装包时，可以直接发 APK，或临时加为协作者。
+正式版由 `.github/workflows/release.yml` 构建并发布为 GitHub Release；beta 由 `.github/workflows/beta-release.yml` 构建并发布为预发布。发布后的 Releases 对所有人可见，可直接下载 APK。
 
-## 一次性准备：beta 签名
+## 一次性准备：签名
 
-beta 包需要一套独立的签名密钥，不能使用官方 Shizuku 的签名。请先在一台有 JDK 的电脑上生成，并妥善保存 keystore（不要提交到仓库）：
+正式版和 beta 包共用同一套独立签名密钥，不能使用官方 Shizuku 的签名。正式版必须继续使用已有密钥，否则会破坏覆盖安装；请妥善保存 keystore（不要提交到仓库）：
 
 ```bash
 keytool -genkeypair -v \
@@ -39,45 +39,59 @@ gh secret set BETA_KEY_PASSWORD --repo QFYNAwn/shizuku-extra --body '<key-passwo
 
 同时确认仓库的 **Settings → Actions → General** 已允许运行 Actions。
 
+这些 secret 同时供正式版和 beta 工作流使用。
+
+## 发布正式版
+
+1. 把根目录 `build.gradle` 的 `versionName` 设为与 tag 相同的正式版本号（例如 `v1.0.0`），提交并推送到默认分支。
+2. 在仓库打开 **Actions → Release → Run workflow**，填写 tag（例如 `v1.0.0`）。工作流会校验 tag 与 `versionName` 一致，并拒绝已存在的 tag 或 Release。
+3. 工作流会用现有签名密钥构建 `:manager:assembleRelease`，上传 `shizuku-extra-<tag>.apk` artifact，并创建同名 tag 和**正式 Release**（标记为 latest，不是 prerelease）。
+4. 或使用命令行触发：
+
+```bash
+gh workflow run release.yml --repo QFYNAwn/shizuku-extra --ref master -f tag=v1.0.0
+gh run watch --repo QFYNAwn/shizuku-extra
+```
+
 ## 发布 beta
 
 1. 把改动推送到仓库的**默认分支**（通常是 `master`）。`workflow_dispatch` 工作流必须存在于默认分支，Actions 页面才会出现 **Run workflow** 按钮。
-2. 在仓库打开 **Actions → Beta release → Run workflow**，填写 tag（必须包含 `beta`，例如 `beta-1` 或 `v0.1.0beta`）。
+2. 在仓库打开 **Actions → Beta release → Run workflow**，填写 tag（必须包含 `beta`，例如 `beta-1` 或 `v1.0.1beta`）。
 3. 工作流会：
-   - 用 beta keystore 构建 `:manager:assembleRelease`；
+   - 用现有签名密钥构建 `:manager:assembleRelease`；
    - 上传 `shizuku-extra-<tag>.apk` artifact；
    - 创建同名 tag 和 **prerelease**，并附上 APK 与安装说明。
 4. 或使用命令行触发：
 
 ```bash
-gh workflow run beta-release.yml --repo QFYNAwn/shizuku-extra --ref master -f tag=v0.1.0beta
+gh workflow run beta-release.yml --repo QFYNAwn/shizuku-extra --ref master -f tag=v1.0.1beta
 gh run watch --repo QFYNAwn/shizuku-extra
 ```
 
 每次发布请使用新的 tag 和新的提交（APK 的 versionCode 来自 git 提交数）。tag 已存在时工作流会直接失败，不会覆盖已有 Release。
 
-应用的显示版本在根目录 `build.gradle` 的 `versionName` 中维护，当前为 `v0.1.0beta`；`versionCode` 保持递增，便于覆盖安装之前的 beta。
+应用的显示版本在根目录 `build.gradle` 的 `versionName` 中维护，当前为 `v1.0.0`；`versionCode` 保持递增，便于覆盖安装之前的版本。
 
 普通 push 由 `.github/workflows/app.yml` 负责编译检查；这个工作流在非上游仓库上不会尝试使用官方的签名 secrets，release 会退回 debug 签名，仅用于验证能编译通过。
 
-## 安装说明（写给测试者）
+## 安装说明
 
-- beta 使用独立包名 `io.github.qfynawn.shizukuextra` 和独立签名，**可以和官方 Shizuku 同时安装**，不需要卸载官方版。
-- Shizuku Extra 是独立的管理器和服务。应用管理页现在既识别声明 Shizuku Extra 自有 API 权限的应用，也识别声明官方 Shizuku API 权限（`moe.shizuku.manager.permission.API_V23`）的应用，因此常规 Shizuku 应用可以出现在列表中并被授权。
-- 升级本版本后需要**停止 Shizuku Extra 服务，再用 root/ADB 重新启动**，并在目标应用中重新启动/强制停止后重开，让应用接收新的 binder。
+- 发布包使用独立包名 `io.github.qfynawn.shizukuextra` 和独立签名，**可以和官方 Shizuku 同时安装**，不需要卸载官方版。
+- Shizuku Extra 是独立的管理器和服务。应用管理页既识别声明 Shizuku Extra 自有 API 权限的应用，也识别声明官方 Shizuku API 权限（`moe.shizuku.manager.permission.API_V23`）的应用，因此常规 Shizuku 应用可以出现在列表中并被授权。
+- 升级后需要**停止 Shizuku Extra 服务，再用 root/ADB 重新启动**，并在目标应用中重新启动/强制停止后重开，让应用接收新的 binder。
 - 官方 Shizuku 与 Shizuku Extra **共用授权配置文件**，并且都会向应用发送 binder；请只运行其中一个服务。如果官方 Shizuku 服务正在运行，请先停止它，再重新启动 Shizuku Extra 和目标应用。
 - 如果系统没有安装官方 Shizuku，官方 API 权限可能只存在于应用声明中，Android 运行时权限检查可能仍返回未授予；现代 Shizuku API 使用服务端授权，不受此影响。
 - 无线调试：在启用本地网络保护的系统上，Android 16+ 首次配对或启动时会请求“附近设备”/本地网络权限；如果拒绝，需要在应用设置中允许，否则配对服务搜索或连接可能失败。该权限不影响通过连接电脑启动（`adb shell` 方式）。
-- 无线调试修复：即使无线调试服务只绑定到设备 Wi-Fi 地址而不是 127.0.0.1，现在也能找到配对/连接服务，并使用发现到的主机地址进行配对或启动。
-- 首页底部的“了解 Shizuku Extra”现在打开应用内简介；右上角三点菜单的“关于”中的 GitHub 链接已改为 `QFYNAwn/shizuku-extra`。
-- 底部现在是 **首页 / 终端** 两个按钮；终端已从首页卡片移到底部导航，切换时终端会话保持，页面使用横向滑动过渡。
+- 无线调试：即使无线调试服务只绑定到设备 Wi-Fi 地址而不是 127.0.0.1，也会找到配对/连接服务，并使用发现到的主机地址进行配对或启动。
+- 首页底部的“了解 Shizuku Extra”打开应用内简介；右上角三点菜单的“关于”中的 GitHub 链接指向 `QFYNAwn/shizuku-extra`。
+- 底部是 **首页 / 终端** 两个按钮；终端已从首页卡片移到底部导航，切换时终端会话保持，页面使用横向滑动过渡。
 - 进入 **设置 → 界面外观 → 液态玻璃** 打开效果；首页、终端和底部导航会使用液态玻璃，其他界面保持原样。
-- 液态玻璃更清透：去掉卡片底部的灰色覆盖，降低白色填充，背景改用更明亮的极光色并增加实时高斯模糊（Android 12 及以上；旧系统保留颜色和半透明效果）。
+- 液态玻璃：去掉卡片底部的灰色覆盖，降低白色填充，背景改用更明亮的极光色并增加实时高斯模糊（Android 12 及以上；旧系统保留颜色和半透明效果）。
 - 自定义主题：在 **设置 → 界面外观 → 自定义主题** 开启，或直接点“主题色”选择任意颜色。系统会按所选颜色生成整套 Material 浅色/深色配色；启用后“使用系统主题颜色”会被暂时隐藏并由自定义主题覆盖，关闭自定义主题后会恢复原来的系统主题颜色设置。
 - 自定义主题依赖 Android 12+ 的动态颜色能力，旧系统不显示该选项；更改主题色后界面会自动重建以应用新配色。
 - 自定义背景图：在 **设置 → 界面外观 → 背景图** 选择任意图片。图片会居中裁切、压缩后保存到应用私有目录；其他页面作为带遮罩的窗口背景，首页开启液态玻璃时图片会在玻璃层中模糊并带主题色遮罩，替代原来的极光色块。可用“移除背景图”删除。
 - 背景图不依赖 Android 12；自定义主题色仍需要 Android 12+ 动态取色。
 - 终端：普通用户 / ADB / ADB Shell / Root 四个模式。通过 root 启动 Shizuku Extra 后默认进入 **ADB Shell**（通过服务的 root 身份执行远程命令）；通过 ADB/无线调试启动时默认 ADB；服务未运行时默认普通用户。服务启动或身份变化后，终端会自动跟随新的默认模式（手动选择模式后保持手动选择）。输入 `su` 切换到 Root 模式：优先启动本地 `su`；本地 `su` 不可用且服务以 root 运行时会回退到远程 root shell；没有 root 权限时会提示失败。
-- 终端提示符现在显示当前模式与目录，例如 `adb-shell:/sdcard #`；执行 `cd` 后目录会更新。
+- 终端提示符显示当前模式与目录，例如 `adb-shell:/sdcard #`；执行 `cd` 后目录会更新。
 - 终端是逐条命令的命令行控制台，没有完整 TTY，`top`、`vi` 等全屏程序不可用。
 - 液态玻璃的模糊作用于流动背景层；卡片、底部导航和终端表面透出模糊后的清透背景。

@@ -1,0 +1,132 @@
+# Builds and publishes a signed stable APK.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag, must match versionName (for example: v1.0.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Validate tag
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "tag must be a stable version like v1.0.0" >&2
+            exit 1
+          fi
+          version_name="$(sed -n 's/^[[:space:]]*versionName = "\(.*\)"/\1/p' build.gradle)"
+          if [[ "$version_name" != "$TAG" ]]; then
+            echo "build.gradle versionName is '$version_name', but tag is '$TAG'" >&2
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null 2>&1; then
+            echo "Tag $TAG already exists" >&2
+            exit 1
+          fi
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "Release $TAG already exists" >&2
+            exit 1
+          fi
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Configure signing
+        env:
+          BETA_KEYSTORE: ${{ secrets.BETA_KEYSTORE }}
+          BETA_KEYSTORE_PASSWORD: ${{ secrets.BETA_KEYSTORE_PASSWORD }}
+          BETA_KEY_ALIAS: ${{ secrets.BETA_KEY_ALIAS }}
+          BETA_KEY_PASSWORD: ${{ secrets.BETA_KEY_PASSWORD }}
+        run: |
+          if [ -z "$BETA_KEYSTORE" ] || [ -z "$BETA_KEYSTORE_PASSWORD" ] || [ -z "$BETA_KEY_ALIAS" ] || [ -z "$BETA_KEY_PASSWORD" ]; then
+            echo "Signing secrets are not configured, see BETA.md" >&2
+            exit 1
+          fi
+          echo "$BETA_KEYSTORE" | base64 --decode > key.jks
+          {
+            printf 'KEYSTORE_PASSWORD=%s\n' "$BETA_KEYSTORE_PASSWORD"
+            printf 'KEYSTORE_ALIAS=%s\n' "$BETA_KEY_ALIAS"
+            printf 'KEYSTORE_ALIAS_PASSWORD=%s\n' "$BETA_KEY_PASSWORD"
+            printf 'KEYSTORE_FILE=../key.jks\n'
+            printf 'KEYSTORE_TYPE=JKS\n'
+          } > signing.properties
+
+      - name: Build release APK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          echo 'android.sdk.channel=3' >> gradle.properties
+          ./gradlew :manager:assembleRelease
+
+      - name: Prepare APK
+        run: |
+          cp manager/build/outputs/apk/release/shizuku-extra-*-release.apk "shizuku-extra-$TAG.apk"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shizuku-extra-${{ inputs.tag }}
+          path: shizuku-extra-${{ inputs.tag }}.apk
+
+      - name: Create GitHub release
+        run: |
+          cat > release-notes.md <<EOF
+          Shizuku Extra ${TAG}
+
+          Stable release.
+
+          Highlights:
+          - Liquid Glass UI with live backdrop blur on Android 12+, custom theme colors, and a custom background image
+          - Built-in terminal with User, ADB, ADB Shell, and Root modes
+          - Terminal prompt shows the current directory and updates after cd
+          - "su" switches to Root; terminal sessions survive Home/Terminal tab switches
+          - App authorization supports standard Shizuku apps that request the official Shizuku API permission
+          - Android 16 wireless debugging pairing/start fixes, including interface-address discovery and the local network / Nearby Devices permission
+          - Starting through a computer over USB ADB does not need the wireless network permission
+          - In-app "Learn Shizuku Extra" introduction and an About dialog link to this repository
+          - Independent application id; installable alongside the official Shizuku app
+
+          Build commit: ${GITHUB_SHA}
+
+          Install:
+          This release uses its own application id and signing key, so it can be
+          installed alongside the official Shizuku app.
+          Shizuku Extra is an independent manager/service. Run only one Shizuku
+          service at a time because the authorization configuration is shared with
+          official Shizuku.
+          EOF
+          if [ "$TAG" = "v1.0.0" ]; then
+            sed -i 's/^Stable release\.$/First stable release, renamed from v0.1.0beta./' release-notes.md
+          fi
+          gh release create "$TAG" "shizuku-extra-${TAG}.apk" \
+            --target "$GITHUB_SHA" \
+            --title "Shizuku Extra ${TAG}" \
+            --notes-file release-notes.md \
+            --latest
+
+      - name: Clean up signing materials
+        if: always()
+        run: rm -f key.jks signing.properties release-notes.md

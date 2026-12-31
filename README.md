@@ -1,6 +1,20 @@
 # Shizuku Extra
 
-Shizuku Extra is an independently versioned fork of [Shizuku](https://github.com/RikkaApps/Shizuku) that adds UI features such as a toggleable clear Liquid Glass look with Gaussian backdrop blur (Android 12+) and a built-in command-line terminal with user, ADB, ADB Shell, and root modes; after starting Shizuku Extra with root the terminal defaults to ADB Shell, and su switches to Root; the prompt shows the current working directory. The app has bottom Home and Terminal tabs with a horizontal slide transition; terminal state is kept when switching tabs. On Android 12+ with dynamic color support, Appearance also offers a custom theme color; the system generates a full Material light/dark color scheme from it and overrides the system theme color while active. A custom background image can be selected separately; it is center-cropped behind the app and blurred under the liquid glass effect. It uses its own application id (`io.github.qfynawn.shizukuextra`) and permission namespace, so it can be installed alongside the official Shizuku app. It runs an independent manager/service; its authorization UI also recognizes apps that request the official Shizuku API permission, so those apps can be authorized to use Shizuku Extra. Only one Shizuku service should run at a time: official Shizuku and Shizuku Extra share the same authorization configuration, and both can send binders to authorized apps. Wireless pairing/start requests the Android 16+ Nearby Devices/local network permission; starting through a computer over ADB does not need that permission. The "Learn Shizuku Extra" card opens an in-app introduction, and the About dialog's GitHub link points to this fork.
+Shizuku Extra is an independently versioned fork of [Shizuku](https://github.com/RikkaApps/Shizuku) for Android. It keeps Shizuku's privileged-app model while adding a clearer Liquid Glass interface, appearance customization, and a built-in terminal.
+
+The first stable release is **v1.0.0** (renamed from v0.1.0beta).
+
+## Highlights
+
+- **Liquid Glass UI**: transparent glass surfaces, live backdrop blur on Android 12+, and bottom Home / Terminal navigation with a horizontal slide transition.
+- **Terminal**: User, ADB, ADB Shell, and Root modes; a prompt that shows the current directory; terminal sessions survive tab switches; `su` switches to Root.
+- **Appearance**: custom theme colors generated from a picked color, plus a custom background image.
+- **App authorization**: standard apps that request the official Shizuku API permission can be authorized alongside apps using Shizuku Extra's own permission.
+- **Android 16 wireless debugging fixes**: pairing and start discovery work when adbd advertises its Wi-Fi address instead of 127.0.0.1, and the required local network / Nearby Devices permission is requested. The USB/computer ADB start path does not need that permission.
+- **Independent package**: `io.github.qfynawn.shizukuextra`, so it can be installed alongside the official Shizuku app. Run only one Shizuku service at a time because the authorization configuration is shared.
+- **In-app information**: "Learn Shizuku Extra" opens an in-app introduction, and the About dialog links to this repository.
+
+See [Releases](https://github.com/QFYNAwn/shizuku-extra/releases) for APKs, and [BETA.md](BETA.md) for signing and release instructions.
 
 ## Background
 
@@ -15,9 +29,9 @@ This method has very big disadvantages:
 
 Shizuku uses a completely different way. See detailed description below.
 
-## User guide & Download
+## Download
 
-<https://shizuku.rikka.app/>
+See [GitHub Releases](https://github.com/QFYNAwn/shizuku-extra/releases).
 
 ## How does Shizuku work?
 

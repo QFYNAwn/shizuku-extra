@@ -213,6 +213,7 @@ abstract class HomeActivity : AppBarActivity() {
 
     private fun applyLiquidGlass(enabled: Boolean) {
         binding.liquidGlassBackdrop.setBlurEnabled(ThemeHelper.isLiquidGlassBlurEnabled(this))
+        binding.liquidGlassBackdrop.setRefractionEnabled(ThemeHelper.isLiquidGlassRefractionEnabled(this))
         binding.liquidGlassBackdrop.setGlassEnabled(enabled)
         if (enabled) {
             binding.bottomNavigation.setCardBackgroundColor(Color.TRANSPARENT)

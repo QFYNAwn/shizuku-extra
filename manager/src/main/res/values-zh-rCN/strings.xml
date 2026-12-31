@@ -50,7 +50,7 @@
     <string name="home_learn_more_description">了解如何使用 Shizuku 开发</string>
     <string name="home_learn_more_extra_title">了解 Shizuku Extra</string>
     <string name="home_learn_more_extra_description">了解这个分支及其功能</string>
-    <string name="home_learn_more_extra_dialog_message"><![CDATA[<p><b>Shizuku Extra</b> 是由 QFYNAwn 维护的 Shizuku 独立版本分支，增加了更清透的液态玻璃界面（可单独开关高斯模糊）、自定义主题色、自定义背景图和内置终端。</p><p>终端支持普通用户、ADB、ADB Shell 和 Root 模式，提示符会显示当前目录，并能随服务身份变化自动切换；也可以使用 <b>su</b> 切换到本地 Root。</p><p>Shizuku Extra 既能授权声明官方 Shizuku API 权限的应用，也兼容自己的 API 权限。建议同时只运行一个 Shizuku 服务。</p>]]></string>
+    <string name="home_learn_more_extra_dialog_message"><![CDATA[<p><b>Shizuku Extra</b> 是由 QFYNAwn 维护的 Shizuku 独立版本分支，增加了更清透的液态玻璃界面（可分别开关高斯模糊和折射效果）、自定义主题色、自定义背景图和内置终端。</p><p>终端支持普通用户、ADB、ADB Shell 和 Root 模式，提示符会显示当前目录，并能随服务身份变化自动切换；也可以使用 <b>su</b> 切换到本地 Root。</p><p>Shizuku Extra 既能授权声明官方 Shizuku API 权限的应用，也兼容自己的 API 权限。建议同时只运行一个 Shizuku 服务。</p>]]></string>
 
     <string name="local_network_permission_denied_title">需要本地网络权限</string>
     <string name="local_network_permission_denied_message">Shizuku Extra 需要访问本地网络才能搜索无线调试配对服务。请在应用设置中允许“附近设备”或本地网络权限。</string>
@@ -151,9 +151,11 @@
     <string name="adb_pairing_tutorial_content_network_limation_not_foreground">某些系统（例如 MIUI）不允许应用在不可见时访问网络，即使应用已按标准使用前台服务。请在此类系统上为 Shizuku 禁用电池优化功能。</string>
     <string name="settings_use_system_color">使用系统主题颜色</string>
     <string name="settings_liquid_glass">液态玻璃</string>
-    <string name="settings_liquid_glass_summary">首页与终端使用清透动态玻璃；高斯模糊可在 Android 12+ 单独开关</string>
+    <string name="settings_liquid_glass_summary">首页与终端使用清透动态玻璃；高斯模糊和折射效果可分别开关（Android 12+/13+）</string>
     <string name="settings_liquid_glass_blur">高斯模糊</string>
     <string name="settings_liquid_glass_blur_summary">为液态玻璃背景启用实时高斯模糊（Android 12+）</string>
+    <string name="settings_liquid_glass_refraction">折射效果</string>
+    <string name="settings_liquid_glass_refraction_summary">为液态玻璃背景添加透镜折射效果（Android 13+）</string>
     <string name="settings_custom_theme">自定义主题</string>
     <string name="settings_custom_theme_summary">使用自己的主题色生成整套 Material 配色（Android 12+）</string>
     <string name="settings_custom_theme_color">主题色</string>

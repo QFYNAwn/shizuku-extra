@@ -22,6 +22,7 @@ public class ThemeHelper {
     public static final String KEY_USE_SYSTEM_COLOR = "use_system_color";
     public static final String KEY_LIQUID_GLASS = "liquid_glass";
     public static final String KEY_LIQUID_GLASS_BLUR = "liquid_glass_blur";
+    public static final String KEY_LIQUID_GLASS_REFRACTION = "liquid_glass_refraction";
     public static final String KEY_CUSTOM_THEME = "custom_theme";
     public static final String KEY_CUSTOM_THEME_COLOR = "custom_theme_color";
 
@@ -68,6 +69,10 @@ public class ThemeHelper {
 
     public static boolean isLiquidGlassBlurEnabled(Context context) {
         return ShizukuSettings.getPreferences().getBoolean(KEY_LIQUID_GLASS_BLUR, true);
+    }
+
+    public static boolean isLiquidGlassRefractionEnabled(Context context) {
+        return ShizukuSettings.getPreferences().getBoolean(KEY_LIQUID_GLASS_REFRACTION, true);
     }
 
     public static String getTheme(Context context) {

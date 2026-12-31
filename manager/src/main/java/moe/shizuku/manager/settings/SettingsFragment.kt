@@ -86,6 +86,9 @@ class SettingsFragment : PreferenceFragmentCompat() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
             findPreference<Preference>(ThemeHelper.KEY_LIQUID_GLASS_BLUR)?.isVisible = false
         }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            findPreference<Preference>(ThemeHelper.KEY_LIQUID_GLASS_REFRACTION)?.isVisible = false
+        }
 
         val componentName = ComponentName(context.packageName, BootCompleteReceiver::class.java.name)
 

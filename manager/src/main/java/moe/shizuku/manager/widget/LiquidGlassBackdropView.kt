@@ -20,6 +20,8 @@ class LiquidGlassBackdropView @JvmOverloads constructor(
         (if (ThemeBackground.hasBackground(context)) 10f else 18f) * resources.displayMetrics.density
     private var drawable: LiquidGlassBackgroundDrawable? = null
     private var blurEnabled = true
+    private var refractionEnabled = true
+    private var refractionEffect: LiquidGlassRefractionEffect? = null
 
     fun setGlassEnabled(enabled: Boolean) {
         if (enabled) {
@@ -39,6 +41,21 @@ class LiquidGlassBackdropView @JvmOverloads constructor(
         if (blurEnabled == enabled) return
         blurEnabled = enabled
         if (drawable != null) {
+            applyRenderEffect()
+        }
+    }
+
+    fun setRefractionEnabled(enabled: Boolean) {
+        if (refractionEnabled == enabled) return
+        refractionEnabled = enabled
+        if (drawable != null) {
+            applyRenderEffect()
+        }
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        if (drawable != null && w > 0 && h > 0) {
             applyRenderEffect()
         }
     }
@@ -73,16 +90,27 @@ class LiquidGlassBackdropView @JvmOverloads constructor(
                 ColorMatrix().apply { setSaturation(1.45f) }
             )
         )
-        if (!blurEnabled) {
-            setRenderEffect(saturation)
-            return
+        var effect = if (blurEnabled) {
+            RenderEffect.createChainEffect(
+                saturation,
+                RenderEffect.createBlurEffect(
+                    blurRadius,
+                    blurRadius,
+                    Shader.TileMode.CLAMP
+                )
+            )
+        } else {
+            saturation
         }
 
-        val blur = RenderEffect.createBlurEffect(
-            blurRadius,
-            blurRadius,
-            Shader.TileMode.CLAMP
-        )
-        setRenderEffect(RenderEffect.createChainEffect(saturation, blur))
+        if (refractionEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val helper = refractionEffect ?: LiquidGlassRefractionEffect().also {
+                refractionEffect = it
+            }
+            helper.create(width, height, resources.displayMetrics.density)?.let { refraction ->
+                effect = RenderEffect.createChainEffect(refraction, effect)
+            }
+        }
+        setRenderEffect(effect)
     }
 }

@@ -1,6 +1,7 @@
 package moe.shizuku.manager.adb
 
 import android.content.Context
+import android.net.ConnectivityManager
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import android.os.Build
@@ -20,9 +21,12 @@ class AdbMdns(
     private val observer: Observer<Int>
 ) {
 
+    private val context: Context = context.applicationContext
     private var registered = false
     private var running = false
     private var serviceName: String? = null
+    @Volatile
+    private var knownLocalHosts: List<InetAddress> = emptyList()
 
     /**
      * Host to connect to next to the discovered port. It stays 127.0.0.1 for loopback
@@ -39,7 +43,12 @@ class AdbMdns(
         if (running) return
         running = true
         if (!registered) {
-            nsdManager.discoverServices(serviceType, NsdManager.PROTOCOL_DNS_SD, listener)
+            try {
+                nsdManager.discoverServices(serviceType, NsdManager.PROTOCOL_DNS_SD, listener)
+            } catch (e: Throwable) {
+                running = false
+                Log.w(TAG, "cannot start discovery for $serviceType", e)
+            }
         }
     }
 
@@ -47,7 +56,12 @@ class AdbMdns(
         if (!running) return
         running = false
         if (registered) {
-            nsdManager.stopServiceDiscovery(listener)
+            try {
+                nsdManager.stopServiceDiscovery(listener)
+            } catch (e: Throwable) {
+                Log.w(TAG, "cannot stop discovery for $serviceType", e)
+            }
+            registered = false
         }
     }
 
@@ -78,20 +92,26 @@ class AdbMdns(
         val localHosts = hosts.filter { isLocalAddress(it) }
         if (localHosts.isEmpty()) return
 
-        val host = localHosts.firstOrNull { it is Inet4Address } ?: localHosts.first()
+        knownLocalHosts = localHosts
+        val listeningHost = findListeningHost(localHosts, resolvedService.port)
         // Pairing mDNS can be announced before adbd's pairing socket is reachable via
         // loopback (some OEMs bind only the Wi-Fi address), so don't filter it out here.
-        if (serviceType != TLS_PAIRING && !isPortAvailable(host, resolvedService.port)) {
+        if (serviceType != TLS_PAIRING && listeningHost == null) {
             return
         }
+        val host = listeningHost ?: localHosts.firstOrNull { it is Inet4Address } ?: localHosts.first()
 
         serviceName = resolvedService.serviceName
-        resolvedHost = if (host.isLoopbackAddress) {
-            "127.0.0.1"
-        } else {
-            host.hostAddress ?: "127.0.0.1"
-        }
+        resolvedHost = hostAddress(host) ?: "127.0.0.1"
         observer.onChanged(resolvedService.port)
+    }
+
+    /**
+     * Re-probe the addresses learned from the last mDNS resolution. The pairing service can be
+     * announced before its socket is listening, so use this immediately before connecting.
+     */
+    fun hostForPort(port: Int): String {
+        return hostAddress(findListeningHost(knownLocalHosts, port)) ?: resolvedHost
     }
 
     private fun isLocalAddress(host: InetAddress): Boolean {
@@ -109,28 +129,44 @@ class AdbMdns(
         }.getOrDefault(false)
         if (onLocalInterface) return true
 
+        val onActiveNetwork = runCatching {
+            val cm = context.getSystemService(ConnectivityManager::class.java)
+            val network = cm?.activeNetwork
+            val linkProperties = network?.let { cm?.getLinkProperties(it) }
+            linkProperties?.linkAddresses?.any {
+                it.address.hostAddress?.substringBefore('%') == cleanHostAddress
+            } == true
+        }.getOrDefault(false)
+        if (onActiveNetwork) return true
+
         // Background interface enumeration can be restricted on some Android 15/16 builds.
         // A private/link-local address is still the device's own pairing service in that case.
         return serviceType == TLS_PAIRING &&
                 (host.isSiteLocalAddress || host.isLinkLocalAddress)
     }
 
-    private fun isPortAvailable(host: InetAddress, port: Int): Boolean {
-        val targets = if (host.isLoopbackAddress) {
-            listOf(host)
-        } else {
-            listOf(host, InetAddress.getByName("127.0.0.1"))
+    private fun hostAddress(host: InetAddress?): String? {
+        if (host == null) return null
+        return if (host.isLoopbackAddress) "127.0.0.1" else host.hostAddress
+    }
+
+    private fun findListeningHost(hosts: List<InetAddress>, port: Int): InetAddress? {
+        val candidates = LinkedHashSet<InetAddress>()
+        candidates.addAll(hosts.filter { it is Inet4Address })
+        candidates.addAll(hosts)
+        candidates.add(InetAddress.getByName("127.0.0.1"))
+        return candidates.firstOrNull { isAddressBusy(it, port) }
+    }
+
+    private fun isAddressBusy(host: InetAddress, port: Int): Boolean = try {
+        ServerSocket().use {
+            it.bind(InetSocketAddress(host, port), 1)
         }
-        return targets.any { target ->
-            try {
-                ServerSocket().use {
-                    it.bind(InetSocketAddress(target, port), 1)
-                }
-                false
-            } catch (_: IOException) {
-                true
-            }
-        }
+        false
+    } catch (_: IOException) {
+        true
+    } catch (_: RuntimeException) {
+        false
     }
 
     internal class DiscoveryListener(private val adbMdns: AdbMdns) : NsdManager.DiscoveryListener {

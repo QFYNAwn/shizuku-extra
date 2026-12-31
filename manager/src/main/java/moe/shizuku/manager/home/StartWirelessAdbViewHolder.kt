@@ -35,6 +35,38 @@ class StartWirelessAdbViewHolder(binding: HomeStartWirelessAdbBinding, root: Vie
             val inner = HomeStartWirelessAdbBinding.inflate(inflater, outer.root, true)
             StartWirelessAdbViewHolder(inner, outer.root)
         }
+
+        fun startWirelessAdb(activity: FragmentActivity) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                AdbDialogFragment().show(activity.supportFragmentManager)
+                return
+            }
+
+            val port = EnvironmentUtils.getAdbTcpPort()
+            if (port > 0) {
+                val host = "127.0.0.1"
+                val intent = Intent(activity, StarterActivity::class.java).apply {
+                    putExtra(StarterActivity.EXTRA_IS_ROOT, false)
+                    putExtra(StarterActivity.EXTRA_HOST, host)
+                    putExtra(StarterActivity.EXTRA_PORT, port)
+                }
+                activity.startActivity(intent)
+            } else {
+                WadbNotEnabledDialogFragment().show(activity.supportFragmentManager)
+            }
+        }
+
+        @RequiresApi(Build.VERSION_CODES.R)
+        fun startPairing(activity: FragmentActivity) {
+            if ((activity.display?.displayId ?: -1) > 0) {
+                // Running in a multi-display environment (e.g., Windows Subsystem for Android),
+                // pairing dialog can be displayed simultaneously with Shizuku.
+                // Input from notification is harder to use under this situation.
+                AdbPairDialogFragment().show(activity.supportFragmentManager)
+            } else {
+                activity.startActivity(Intent(activity, AdbPairingTutorialActivity::class.java))
+            }
+        }
     }
 
     init {
@@ -65,47 +97,13 @@ class StartWirelessAdbViewHolder(binding: HomeStartWirelessAdbBinding, root: Vie
     }
 
     private fun onAdbClicked(context: Context) {
-        context.asActivity<HomeActivity>().runWithLocalNetworkPermission {
-            startWirelessAdb(context)
-        }
-    }
-
-    private fun startWirelessAdb(context: Context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            AdbDialogFragment().show(context.asActivity<FragmentActivity>().supportFragmentManager)
-            return
-        }
-
-        val port = EnvironmentUtils.getAdbTcpPort()
-        if (port > 0) {
-            val host = "127.0.0.1"
-            val intent = Intent(context, StarterActivity::class.java).apply {
-                putExtra(StarterActivity.EXTRA_IS_ROOT, false)
-                putExtra(StarterActivity.EXTRA_HOST, host)
-                putExtra(StarterActivity.EXTRA_PORT, port)
-            }
-            context.startActivity(intent)
-        } else {
-            WadbNotEnabledDialogFragment().show(context.asActivity<FragmentActivity>().supportFragmentManager)
-        }
+        context.asActivity<HomeActivity>()
+            .runWithLocalNetworkPermission(HomeActivity.LocalNetworkAction.START_WIRELESS)
     }
 
     @RequiresApi(Build.VERSION_CODES.R)
     private fun onPairClicked(context: Context) {
-        context.asActivity<HomeActivity>().runWithLocalNetworkPermission {
-            startPairing(context)
-        }
-    }
-
-    @RequiresApi(Build.VERSION_CODES.R)
-    private fun startPairing(context: Context) {
-        if ((context.display?.displayId ?: -1) > 0) {
-            // Running in a multi-display environment (e.g., Windows Subsystem for Android),
-            // pairing dialog can be displayed simultaneously with Shizuku.
-            // Input from notification is harder to use under this situation.
-            AdbPairDialogFragment().show(context.asActivity<FragmentActivity>().supportFragmentManager)
-        } else {
-            context.startActivity(Intent(context, AdbPairingTutorialActivity::class.java))
-        }
+        context.asActivity<HomeActivity>()
+            .runWithLocalNetworkPermission(HomeActivity.LocalNetworkAction.PAIR_WIRELESS)
     }
 }

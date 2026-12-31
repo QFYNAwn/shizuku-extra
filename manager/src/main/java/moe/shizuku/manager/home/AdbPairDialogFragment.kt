@@ -175,7 +175,7 @@ private class ViewModel(context: Context) : androidx.lifecycle.ViewModel() {
 
     fun run(port: Int, password: String) {
         GlobalScope.launch(Dispatchers.IO) {
-            val host = adbMdns.resolvedHost
+            val host = adbMdns.hostForPort(port)
 
             val key = try {
                 AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getPreferences()), "shizuku")

@@ -65,27 +65,30 @@ class BootCompleteReceiver : BroadcastReceiver() {
         Settings.Global.putLong(cr, "adb_allowed_connection_time", 0L)
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
-            val latch = CountDownLatch(1)
-            lateinit var adbMdns: AdbMdns
-            adbMdns = AdbMdns(context, AdbMdns.TLS_CONNECT) { port ->
-                if (port <= 0) return@AdbMdns
-                try {
-                    val keystore = PreferenceAdbKeyStore(ShizukuSettings.getPreferences())
-                    val key = AdbKey(keystore, "shizuku")
-                    val client = AdbClient(adbMdns.resolvedHost, port, key)
-                    client.connect()
-                    client.shellCommand(Starter.internalCommand, null)
-                    client.close()
-                } catch (_: Exception) {
+            try {
+                val latch = CountDownLatch(1)
+                lateinit var adbMdns: AdbMdns
+                adbMdns = AdbMdns(context, AdbMdns.TLS_CONNECT) { port ->
+                    if (port <= 0) return@AdbMdns
+                    try {
+                        val keystore = PreferenceAdbKeyStore(ShizukuSettings.getPreferences())
+                        val key = AdbKey(keystore, "shizuku")
+                        val client = AdbClient(adbMdns.resolvedHost, port, key)
+                        client.connect()
+                        client.shellCommand(Starter.internalCommand, null)
+                        client.close()
+                    } catch (_: Exception) {
+                    }
+                    latch.countDown()
                 }
-                latch.countDown()
+                if (Settings.Global.getInt(cr, "adb_wifi_enabled", 0) == 1) {
+                    adbMdns.start()
+                    latch.await(3, TimeUnit.SECONDS)
+                    adbMdns.stop()
+                }
+            } finally {
+                pending.finish()
             }
-            if (Settings.Global.getInt(cr, "adb_wifi_enabled", 0) == 1) {
-                adbMdns.start()
-                latch.await(3, TimeUnit.SECONDS)
-                adbMdns.stop()
-            }
-            pending.finish()
         }
     }
 }

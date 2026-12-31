@@ -49,24 +49,30 @@ import rikka.shizuku.Shizuku
 
 abstract class HomeActivity : AppBarActivity() {
 
+    enum class LocalNetworkAction {
+        START_WIRELESS,
+        PAIR_WIRELESS
+    }
+
     private companion object {
         const val TAB_HOME = 0
         const val TAB_TERMINAL = 1
         const val KEY_CURRENT_TAB = "current_tab"
+        const val KEY_PENDING_LOCAL_NETWORK_ACTION = "pending_local_network_action"
         const val TAG_TERMINAL = "terminal"
         const val TAB_ANIMATION_DURATION_MS = 280L
     }
 
     private lateinit var binding: HomeActivityBinding
 
-    private var pendingLocalNetworkAction: (() -> Unit)? = null
+    private var pendingLocalNetworkAction: LocalNetworkAction? = null
     private val localNetworkPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         val action = pendingLocalNetworkAction
         pendingLocalNetworkAction = null
         if (granted) {
-            action?.invoke()
+            action?.let { performLocalNetworkAction(it) }
         } else if (!isFinishing && !isDestroyed) {
             showLocalNetworkPermissionDeniedDialog()
         }
@@ -101,6 +107,9 @@ abstract class HomeActivity : AppBarActivity() {
         super.onCreate(savedInstanceState)
 
         currentTab = savedInstanceState?.getInt(KEY_CURRENT_TAB, TAB_HOME) ?: TAB_HOME
+        pendingLocalNetworkAction = savedInstanceState
+            ?.getString(KEY_PENDING_LOCAL_NETWORK_ACTION)
+            ?.let { runCatching { LocalNetworkAction.valueOf(it) }.getOrNull() }
         window?.let { WindowCompat.setDecorFitsSystemWindows(it, false) }
 
         binding = HomeActivityBinding.inflate(layoutInflater)
@@ -137,14 +146,23 @@ abstract class HomeActivity : AppBarActivity() {
         selectTab(currentTab, initial = true)
     }
 
-    fun runWithLocalNetworkPermission(action: () -> Unit) {
+    fun runWithLocalNetworkPermission(action: LocalNetworkAction) {
         val permission = LocalNetworkPermission.required()
         if (permission == null || checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) {
-            action()
+            performLocalNetworkAction(action)
             return
         }
         pendingLocalNetworkAction = action
         localNetworkPermissionLauncher.launch(permission)
+    }
+
+    private fun performLocalNetworkAction(action: LocalNetworkAction) {
+        when (action) {
+            LocalNetworkAction.START_WIRELESS -> StartWirelessAdbViewHolder.startWirelessAdb(this)
+            LocalNetworkAction.PAIR_WIRELESS -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                StartWirelessAdbViewHolder.startPairing(this)
+            }
+        }
     }
 
     private fun showLocalNetworkPermissionDeniedDialog() {
@@ -210,6 +228,7 @@ abstract class HomeActivity : AppBarActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putInt(KEY_CURRENT_TAB, currentTab)
+        outState.putString(KEY_PENDING_LOCAL_NETWORK_ACTION, pendingLocalNetworkAction?.name)
         super.onSaveInstanceState(outState)
     }
 

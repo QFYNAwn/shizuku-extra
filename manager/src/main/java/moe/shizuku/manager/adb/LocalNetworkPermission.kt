@@ -6,11 +6,12 @@ import android.content.pm.PackageManager
 import android.os.Build
 
 /**
- * Android 16+ Local Network Protection gates mDNS discovery of the wireless-debugging
- * service and the loopback socket used for pairing/connect.
+ * Android's Local Network Protection can gate mDNS discovery of the wireless-debugging service
+ * and the loopback socket used for pairing/connect. Android 16's protection is app-compat /
+ * OEM dependent; Android 17 enforces it for apps targeting API 37+.
  *
- * Android 16 temporarily uses NEARBY_WIFI_DEVICES; Android 17 uses ACCESS_LOCAL_NETWORK.
- * ACCESS_LOCAL_NETWORK is not available in the SDK 36 constants, so use its string name.
+ * The temporary Android 16 permission is NEARBY_WIFI_DEVICES; Android 17 uses
+ * ACCESS_LOCAL_NETWORK. ACCESS_LOCAL_NETWORK is not in the SDK 36 constants, so use its name.
  */
 object LocalNetworkPermission {
 

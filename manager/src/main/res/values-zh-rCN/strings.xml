@@ -50,7 +50,7 @@
     <string name="home_learn_more_description">了解如何使用 Shizuku 开发</string>
     <string name="home_learn_more_extra_title">了解 Shizuku Extra</string>
     <string name="home_learn_more_extra_description">了解这个分支及其功能</string>
-    <string name="home_learn_more_extra_dialog_message"><![CDATA[<p><b>Shizuku Extra</b> 是由 QFYNAwn 维护的 Shizuku 独立版本分支，增加了更清透的液态玻璃界面（可分别开关高斯模糊和折射效果）、自定义主题色、自定义背景图和内置终端。</p><p>终端支持普通用户、ADB、ADB Shell 和 Root 模式，提示符会显示当前目录，并能随服务身份变化自动切换；也可以使用 <b>su</b> 切换到本地 Root。</p><p>Shizuku Extra 既能授权声明官方 Shizuku API 权限的应用，也兼容自己的 API 权限。建议同时只运行一个 Shizuku 服务。</p>]]></string>
+    <string name="home_learn_more_extra_dialog_message"><![CDATA[<p><b>Shizuku Extra</b> 是由 QFYNAwn 维护的 Shizuku 独立版本分支，增加了更清透的液态玻璃界面（可分别开关高斯模糊和折射效果）、自定义主题色、自定义背景图和内置终端。在底部导航上方左右滑动即可在首页与终端之间切换。</p><p>终端支持普通用户、ADB、ADB Shell 和 Root 模式，提示符会显示当前目录，并能随服务身份变化自动切换；也可以使用 <b>su</b> 切换到本地 Root。</p><p>Shizuku Extra 既能授权声明官方 Shizuku API 权限的应用，也兼容自己的 API 权限。建议同时只运行一个 Shizuku 服务。</p>]]></string>
 
     <string name="local_network_permission_denied_title">需要本地网络权限</string>
     <string name="local_network_permission_denied_message">Shizuku Extra 需要访问本地网络才能搜索无线调试配对服务。请在应用设置中允许“附近设备”或本地网络权限。</string>

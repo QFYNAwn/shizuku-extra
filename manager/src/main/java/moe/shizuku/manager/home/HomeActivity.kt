@@ -65,6 +65,7 @@ abstract class HomeActivity : AppBarActivity() {
         const val KEY_PENDING_LOCAL_NETWORK_ACTION = "pending_local_network_action"
         const val TAG_TERMINAL = "terminal"
         const val TAB_ANIMATION_DURATION_MS = 280L
+        const val INTERACTION_PAUSE_MS = 450L
     }
 
     private lateinit var binding: HomeActivityBinding
@@ -210,6 +211,13 @@ abstract class HomeActivity : AppBarActivity() {
         super.onPause()
     }
 
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        if (this::binding.isInitialized && liquidGlassApplied) {
+            binding.liquidGlassBackdrop.pauseAnimationTemporarily(INTERACTION_PAUSE_MS)
+        }
+    }
+
     private fun checkServerStatus() {
         homeModel.reload()
     }
@@ -312,6 +320,22 @@ abstract class HomeActivity : AppBarActivity() {
         binding.tabTerminal.setOnClickListener {
             if (currentTab != TAB_TERMINAL) {
                 selectTab(TAB_TERMINAL)
+            }
+        }
+        binding.tabContent.onSwipeLeft = {
+            if (currentTab == TAB_HOME) {
+                selectTab(TAB_TERMINAL)
+                true
+            } else {
+                false
+            }
+        }
+        binding.tabContent.onSwipeRight = {
+            if (currentTab == TAB_TERMINAL) {
+                selectTab(TAB_HOME)
+                true
+            } else {
+                false
             }
         }
     }

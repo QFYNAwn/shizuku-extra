@@ -19,13 +19,14 @@ internal class LiquidGlassRefractionEffect {
         null
     }
 
-    fun create(width: Int, height: Int, density: Float): RenderEffect? {
+    fun create(width: Int, height: Int, density: Float, saturation: Float): RenderEffect? {
         val shader = shader ?: return null
         if (width <= 0 || height <= 0) return null
 
         return try {
             shader.setFloatUniform("resolution", width.toFloat(), height.toFloat())
             shader.setFloatUniform("density", density)
+            shader.setFloatUniform("saturation", saturation)
             RenderEffect.createRuntimeShaderEffect(shader, "content")
         } catch (_: Throwable) {
             null
@@ -37,6 +38,12 @@ internal class LiquidGlassRefractionEffect {
             uniform shader content;
             uniform float2 resolution;
             uniform float density;
+            uniform float saturation;
+
+            half3 applySaturation(half3 color) {
+                half luma = dot(color, half3(0.213, 0.715, 0.072));
+                return mix(half3(luma), color, half(saturation));
+            }
 
             half4 main(float2 coord) {
                 float2 size = float2(max(resolution.x, 1.0), max(resolution.y, 1.0));
@@ -54,9 +61,14 @@ internal class LiquidGlassRefractionEffect {
                 float2 fringe = offset * 0.22;
 
                 half4 center = content.eval(p);
-                half red = content.eval(clamp(p + fringe, float2(0.0), maxCoord)).r;
-                half blue = content.eval(clamp(p - fringe, float2(0.0), maxCoord)).b;
-                return half4(red, center.g, blue, center.a);
+                half3 centerColor = applySaturation(center.rgb);
+                half3 redColor = applySaturation(
+                    content.eval(clamp(p + fringe, float2(0.0), maxCoord)).rgb
+                );
+                half3 blueColor = applySaturation(
+                    content.eval(clamp(p - fringe, float2(0.0), maxCoord)).rgb
+                );
+                return half4(redColor.r, centerColor.g, blueColor.b, center.a);
             }
         """.trimIndent()
     }

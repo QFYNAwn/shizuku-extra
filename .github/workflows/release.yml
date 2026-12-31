@@ -102,6 +102,7 @@ jobs:
           - Liquid Glass UI with live backdrop blur on Android 12+, custom theme colors, and a custom background image
           - Gaussian blur has its own switch in Appearance (Android 12+, while Liquid Glass is enabled)
           - Liquid Glass refraction can be toggled separately in Appearance (Android 13+, while Liquid Glass is enabled)
+          - Swipe left or right above the bottom navigation to switch between Home and Terminal
           - Built-in terminal with User, ADB, ADB Shell, and Root modes
           - Terminal prompt shows the current directory and updates after cd
           - "su" switches to Root; terminal sessions survive Home/Terminal tab switches
@@ -115,6 +116,7 @@ jobs:
           - Custom theme color dialog now closes immediately after applying a color and no longer reopens
           - Removed the "Participate in translation" entry from Settings
           - Liquid Glass now shows through a translucent app bar instead of a solid top block
+          - Liquid Glass no longer leaves an unblurred tile or jitters when switching terminal modes; refraction now uses fewer render passes
 
           Build commit: ${GITHUB_SHA}
 

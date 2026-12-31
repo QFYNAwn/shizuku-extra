@@ -6,6 +6,8 @@ import android.graphics.ColorMatrixColorFilter
 import android.graphics.RenderEffect
 import android.graphics.Shader
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.util.AttributeSet
 import android.view.View
 import moe.shizuku.manager.app.ThemeBackground
@@ -22,9 +24,22 @@ class LiquidGlassBackdropView @JvmOverloads constructor(
     private var blurEnabled = true
     private var refractionEnabled = true
     private var refractionEffect: LiquidGlassRefractionEffect? = null
+    private val handler = Handler(Looper.getMainLooper())
+    private var interactionPaused = false
+    private val resumeAfterInteraction = Runnable {
+        interactionPaused = false
+        drawable?.start()
+    }
 
     fun setGlassEnabled(enabled: Boolean) {
         if (enabled) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                layerType != LAYER_TYPE_HARDWARE
+            ) {
+                // Keep the blur/refraction stack in its own layer so redraws of the content above
+                // cannot leave a partially processed tile of the animated backdrop.
+                setLayerType(LAYER_TYPE_HARDWARE, null)
+            }
             if (drawable == null) {
                 val backgroundDrawable = LiquidGlassBackgroundDrawable(context)
                 drawable = backgroundDrawable
@@ -61,20 +76,39 @@ class LiquidGlassBackdropView @JvmOverloads constructor(
     }
 
     fun start() {
+        handler.removeCallbacks(resumeAfterInteraction)
+        interactionPaused = false
         drawable?.start()
     }
 
     fun stop() {
+        handler.removeCallbacks(resumeAfterInteraction)
+        interactionPaused = false
         drawable?.stop()
     }
 
+    fun pauseAnimationTemporarily(durationMs: Long) {
+        val current = drawable ?: return
+        if (!interactionPaused) {
+            interactionPaused = true
+            current.stop()
+        }
+        handler.removeCallbacks(resumeAfterInteraction)
+        handler.postDelayed(resumeAfterInteraction, durationMs)
+    }
+
     fun release() {
+        handler.removeCallbacks(resumeAfterInteraction)
+        interactionPaused = false
         clear()
     }
 
     private fun clear() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             setRenderEffect(null)
+            if (layerType != LAYER_TYPE_NONE) {
+                setLayerType(LAYER_TYPE_NONE, null)
+            }
         }
         background = null
         visibility = GONE
@@ -87,30 +121,47 @@ class LiquidGlassBackdropView @JvmOverloads constructor(
 
         val saturation = RenderEffect.createColorFilterEffect(
             ColorMatrixColorFilter(
-                ColorMatrix().apply { setSaturation(1.45f) }
+                ColorMatrix().apply { setSaturation(SATURATION) }
             )
         )
-        var effect = if (blurEnabled) {
-            RenderEffect.createChainEffect(
-                saturation,
-                RenderEffect.createBlurEffect(
-                    blurRadius,
-                    blurRadius,
-                    Shader.TileMode.CLAMP
-                )
+        val blur = if (blurEnabled) {
+            RenderEffect.createBlurEffect(
+                blurRadius,
+                blurRadius,
+                Shader.TileMode.CLAMP
             )
         } else {
-            saturation
+            null
         }
 
-        if (refractionEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val refraction = if (refractionEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val helper = refractionEffect ?: LiquidGlassRefractionEffect().also {
                 refractionEffect = it
             }
-            helper.create(width, height, resources.displayMetrics.density)?.let { refraction ->
-                effect = RenderEffect.createChainEffect(refraction, effect)
+            helper.create(width, height, resources.displayMetrics.density, SATURATION)
+        } else {
+            null
+        }
+
+        val effect = when {
+            refraction != null -> {
+                if (blur != null) {
+                    // The refraction shader applies saturation itself, avoiding an extra
+                    // full-screen RenderEffect pass between the blur and refraction.
+                    RenderEffect.createChainEffect(refraction, blur)
+                } else {
+                    refraction
+                }
             }
+            blur != null -> {
+                RenderEffect.createChainEffect(saturation, blur)
+            }
+            else -> saturation
         }
         setRenderEffect(effect)
+    }
+
+    private companion object {
+        const val SATURATION = 1.45f
     }
 }

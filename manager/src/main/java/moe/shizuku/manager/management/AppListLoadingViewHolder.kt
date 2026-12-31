@@ -8,11 +8,11 @@ import rikka.recyclerview.BaseViewHolder.Creator
 
 class AppListLoadingViewHolder(
     private val binding: AppListLoadingBinding
-) : BaseViewHolder<Any>(binding.root) {
+) : BaseViewHolder<AppListLoading>(binding.root) {
 
     companion object {
         @JvmField
-        val CREATOR = Creator<Any> { inflater: LayoutInflater, parent: ViewGroup? ->
+        val CREATOR = Creator<AppListLoading> { inflater: LayoutInflater, parent: ViewGroup? ->
             AppListLoadingViewHolder(AppListLoadingBinding.inflate(inflater, parent, false))
         }
     }

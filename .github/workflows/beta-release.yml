@@ -110,7 +110,7 @@ jobs:
           - Custom background image: pick an image, center-cropped behind the app; it is blurred under liquid glass and can be removed
           - Terminal defaults to ADB root when Shizuku Extra is started with root and follows service identity changes; su still switches to Root
           - Terminal prompt shows the current working directory and updates after cd
-          - App management also recognizes apps that request the official Shizuku API permission; restart the service and target apps after updating
+          - App management also recognizes apps that request the official Shizuku API permission; restart the service and target apps after updating, and run only one Shizuku service
           - Independent application id; can be installed alongside official Shizuku
 
           Build commit: ${GITHUB_SHA}

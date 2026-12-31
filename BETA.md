@@ -64,7 +64,9 @@ gh run watch --repo QFYNAwn/shizuku-extra
 
 - beta 使用独立包名 `io.github.qfynawn.shizukuextra` 和独立签名，**可以和官方 Shizuku 同时安装**，不需要卸载官方版。
 - Shizuku Extra 是独立的管理器和服务。应用管理页现在既识别声明 Shizuku Extra 自有 API 权限的应用，也识别声明官方 Shizuku API 权限（`moe.shizuku.manager.permission.API_V23`）的应用，因此常规 Shizuku 应用可以出现在列表中并被授权。
-- 升级本版本后需要**停止 Shizuku Extra 服务，再用 root/ADB 重新启动**，并在目标应用中重新启动/强制停止后重开，让应用接收新的 binder。如果官方 Shizuku 服务同时运行，应用可能连接到任一服务；建议只运行一个服务。
+- 升级本版本后需要**停止 Shizuku Extra 服务，再用 root/ADB 重新启动**，并在目标应用中重新启动/强制停止后重开，让应用接收新的 binder。
+- 官方 Shizuku 与 Shizuku Extra **共用授权配置文件**，并且都会向应用发送 binder；请只运行其中一个服务。如果官方 Shizuku 服务正在运行，请先停止它，再重新启动 Shizuku Extra 和目标应用。
+- 如果系统没有安装官方 Shizuku，官方 API 权限可能只存在于应用声明中，Android 运行时权限检查可能仍返回未授予；现代 Shizuku API 使用服务端授权，不受此影响。
 - 底部现在是 **首页 / 终端** 两个按钮；终端已从首页卡片移到底部导航，切换时终端会话保持，页面使用横向滑动过渡。
 - 进入 **设置 → 界面外观 → 液态玻璃** 打开效果；首页、终端和底部导航会使用液态玻璃，其他界面保持原样。
 - 液态玻璃更清透：去掉卡片底部的灰色覆盖，降低白色填充，背景改用更明亮的极光色并增加实时高斯模糊（Android 12 及以上；旧系统保留颜色和半透明效果）。

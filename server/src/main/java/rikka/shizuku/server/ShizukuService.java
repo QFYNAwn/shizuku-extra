@@ -319,15 +319,23 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
 
             for (String packageName : PackageManagerApis.getPackagesForUidNoThrow(requestUid)) {
                 PackageInfo pi = PackageManagerApis.getPackageInfoNoThrow(packageName, PackageManager.GET_PERMISSIONS, userId);
-                if (pi == null || pi.requestedPermissions == null || !ArraysKt.contains(pi.requestedPermissions, PERMISSION)) {
+                if (pi == null) {
                     continue;
                 }
 
-                int deviceId = 0;//Context.DEVICE_ID_DEFAULT
-                if (allowed) {
-                    PermissionManagerApis.grantRuntimePermission(packageName, PERMISSION, userId);
-                } else {
-                    PermissionManagerApis.revokeRuntimePermission(packageName, PERMISSION, userId);
+                String permission = ServerConstants.getRequestedApiPermission(pi.requestedPermissions);
+                if (permission == null) {
+                    continue;
+                }
+
+                try {
+                    if (allowed) {
+                        PermissionManagerApis.grantRuntimePermission(packageName, permission, userId);
+                    } else {
+                        PermissionManagerApis.revokeRuntimePermission(packageName, permission, userId);
+                    }
+                } catch (Throwable tr) {
+                    LOGGER.w(tr, "runtime permission");
                 }
             }
         }
@@ -376,10 +384,12 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         }
 
         int userId = UserHandleCompat.getUserId(uid);
+        List<String> packages = null;
 
         if ((mask & ConfigManager.MASK_PERMISSION) != 0) {
             boolean allowed = (value & ConfigManager.FLAG_ALLOWED) != 0;
             boolean denied = (value & ConfigManager.FLAG_DENIED) != 0;
+            packages = new ArrayList<>();
 
             List<ClientRecord> records = clientManager.findClients(uid);
             for (ClientRecord record : records) {
@@ -394,22 +404,31 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
 
             for (String packageName : PackageManagerApis.getPackagesForUidNoThrow(uid)) {
                 PackageInfo pi = PackageManagerApis.getPackageInfoNoThrow(packageName, PackageManager.GET_PERMISSIONS, userId);
-                if (pi == null || pi.requestedPermissions == null || !ArraysKt.contains(pi.requestedPermissions, PERMISSION)) {
+                if (pi == null) {
                     continue;
                 }
 
-                int deviceId = 0;//Context.DEVICE_ID_DEFAULT
-                if (allowed) {
-                    PermissionManagerApis.grantRuntimePermission(packageName, PERMISSION, userId);
-                } else {
-                    PermissionManagerApis.revokeRuntimePermission(packageName, PERMISSION, userId);
+                String permission = ServerConstants.getRequestedApiPermission(pi.requestedPermissions);
+                if (permission == null) {
+                    continue;
+                }
+                packages.add(packageName);
+
+                try {
+                    if (allowed) {
+                        PermissionManagerApis.grantRuntimePermission(packageName, permission, userId);
+                    } else {
+                        PermissionManagerApis.revokeRuntimePermission(packageName, permission, userId);
+                    }
+                } catch (Throwable tr) {
+                    LOGGER.w(tr, "runtime permission");
                 }
 
                 // TODO kill user service using
             }
         }
 
-        configManager.update(uid, null, mask, value);
+        configManager.update(uid, packages, mask, value);
     }
 
     private void onPermissionRevoked(String packageName) {
@@ -435,7 +454,9 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
                 int flags = 0;
                 ShizukuConfig.PackageEntry entry = configManager.find(uid);
                 if (entry != null) {
-                    if (entry.packages != null && !entry.packages.contains(pi.packageName))
+                    if (entry.packages != null
+                            && !entry.packages.isEmpty()
+                            && !entry.packages.contains(pi.packageName))
                         continue;
                     flags = entry.flags & ConfigManager.MASK_PERMISSION;
                 }

@@ -19,7 +19,12 @@ internal class LiquidGlassRefractionEffect {
         null
     }
 
-    fun create(width: Int, height: Int, density: Float, saturation: Float): RenderEffect? {
+    fun createShader(
+        width: Int,
+        height: Int,
+        density: Float,
+        saturation: Float
+    ): RuntimeShader? {
         val shader = shader ?: return null
         if (width <= 0 || height <= 0) return null
 
@@ -27,6 +32,15 @@ internal class LiquidGlassRefractionEffect {
             shader.setFloatUniform("resolution", width.toFloat(), height.toFloat())
             shader.setFloatUniform("density", density)
             shader.setFloatUniform("saturation", saturation)
+            shader
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    fun create(width: Int, height: Int, density: Float, saturation: Float): RenderEffect? {
+        val shader = createShader(width, height, density, saturation) ?: return null
+        return try {
             RenderEffect.createRuntimeShaderEffect(shader, "content")
         } catch (_: Throwable) {
             null

@@ -106,8 +106,8 @@ jobs:
           - App authorization lists every installed app with search and All / Authorized / Unauthorized filters, pins authorized apps first, and shows authorization buttons for the current ADB/root start mode
           - Swipe left or right over the Home card list or Terminal content to switch between Home and Terminal, including when started on a scrollable list or terminal output
           - Built-in terminal with User, ADB, ADB Shell, and Root modes
-          - Terminal prompt shows the current directory and updates after cd
-          - "su" switches to Root; terminal sessions survive Home/Terminal tab switches
+          - Terminal prompt shows the current directory and updates after cd; the top-right shows the current UID
+          - "su" switches to Root; exit returns to the previous shell and then to User; terminal sessions survive Home/Terminal tab switches
           - App authorization supports standard Shizuku apps that request the official Shizuku API permission
           - Android 16 wireless debugging pairing/start fixes, including interface-address discovery and the local network / Nearby Devices permission
           - Starting through a computer over USB ADB does not need the wireless network permission

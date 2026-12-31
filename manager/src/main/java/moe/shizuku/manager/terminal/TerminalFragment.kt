@@ -3,6 +3,7 @@ package moe.shizuku.manager.terminal
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.Process
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -33,6 +34,9 @@ class TerminalFragment : Fragment() {
     private var scrollPending = false
     private var commandId = 0
     private var sessionGeneration = 0
+    private var rootParentMode: TerminalMode? = null
+    private var rootParentManual = false
+    private val exitCommand = Regex("^exit(?:\\s+-?\\d+)?$")
     private val binderReceivedListener = Shizuku.OnBinderReceivedListener { refreshModeInfo() }
     private val binderDeadListener = Shizuku.OnBinderDeadListener { refreshModeInfo() }
 
@@ -55,6 +59,8 @@ class TerminalFragment : Fragment() {
         currentDirectory = "/"
         manualMode = false
         pendingModeSync = false
+        rootParentMode = null
+        rootParentManual = false
 
         setupModeChips()
         setupInput()
@@ -189,6 +195,20 @@ class TerminalFragment : Fragment() {
         binding.chipRoot.isEnabled = modeInfo.rootAvailable
         binding.modeGroup.check(chipForMode(currentMode))
         updatingChips = false
+        updateUidLabel()
+    }
+
+    private fun updateUidLabel() {
+        val uid = when (currentMode) {
+            TerminalMode.USER -> Process.myUid()
+            TerminalMode.ADB, TerminalMode.ADB_ROOT -> if (modeInfo.serviceRunning) modeInfo.serviceUid else null
+            TerminalMode.ROOT -> 0
+        }
+        binding.terminalUid.text = if (uid != null) {
+            getString(R.string.terminal_uid_value, uid)
+        } else {
+            getString(R.string.terminal_uid_unknown)
+        }
     }
 
     private fun updateBusyUi() {
@@ -276,17 +296,30 @@ class TerminalFragment : Fragment() {
 
         val previous = currentMode
         val previousManualMode = manualMode
+        val previousRootParent = rootParentMode
+        val previousRootParentManual = rootParentManual
+
+        if (mode == TerminalMode.ROOT && previous != TerminalMode.ROOT) {
+            rootParentMode = previous
+            rootParentManual = previousManualMode
+        }
+
         currentMode = mode
         manualMode = manual
         updateChips()
 
         if (!startSession(mode, info)) {
+            rootParentMode = previousRootParent
+            rootParentManual = previousRootParentManual
             manualMode = previousManualMode
             if (previous != mode && info.isAvailable(previous)) {
                 currentMode = previous
                 updateChips()
                 startSession(previous, info)
             }
+        } else if (mode != TerminalMode.ROOT) {
+            rootParentMode = null
+            rootParentManual = false
         }
     }
 
@@ -331,9 +364,42 @@ class TerminalFragment : Fragment() {
             return
         }
 
+        if (currentMode != TerminalMode.USER && exitCommand.matches(command)) {
+            submitExit()
+            return
+        }
+
         binding.input.text.clear()
         echoCommand(command)
         runCommand(command)
+    }
+
+    private fun submitExit() {
+        binding.input.text.clear()
+        echoCommand("exit")
+        val info = TerminalModeInfo.detect()
+        modeInfo = info
+        resolveExitDestination(currentMode, info)?.let { (mode, manual) ->
+            switchMode(mode, manual)
+        }
+    }
+
+    private fun resolveExitDestination(
+        mode: TerminalMode,
+        info: TerminalModeInfo
+    ): Pair<TerminalMode, Boolean>? {
+        return when (mode) {
+            TerminalMode.ROOT -> {
+                val parent = rootParentMode
+                if (parent != null && parent != mode && info.isAvailable(parent)) {
+                    parent to rootParentManual
+                } else {
+                    TerminalMode.USER to true
+                }
+            }
+            TerminalMode.ADB, TerminalMode.ADB_ROOT -> TerminalMode.USER to true
+            TerminalMode.USER -> null
+        }
     }
 
     private fun submitSu() {

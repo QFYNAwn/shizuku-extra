@@ -66,6 +66,31 @@
         android:background="@drawable/terminal_background"
         android:orientation="vertical">
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:orientation="horizontal"
+            android:paddingTop="10dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="2dp">
+
+            <TextView
+                android:id="@+id/terminal_uid"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/terminal_uid_background"
+                android:fontFamily="monospace"
+                android:paddingStart="9dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="9dp"
+                android:paddingBottom="4dp"
+                android:singleLine="true"
+                android:text="@string/terminal_uid_unknown"
+                android:textColor="#E6EDF3"
+                android:textSize="12sp" />
+        </LinearLayout>
+
         <ScrollView
             android:id="@+id/output_scroll"
             android:layout_width="match_parent"

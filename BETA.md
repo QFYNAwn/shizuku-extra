@@ -70,7 +70,7 @@ gh run watch --repo QFYNAwn/shizuku-extra
 
 每次发布请使用新的 tag 和新的提交（APK 的 versionCode 来自 git 提交数）。tag 已存在时工作流会直接失败，不会覆盖已有 Release。
 
-应用的显示版本在根目录 `build.gradle` 的 `versionName` 中维护，当前为 `v1.0.8beta2.0`；`versionCode` 保持递增，便于覆盖安装之前的版本。
+应用的显示版本在根目录 `build.gradle` 的 `versionName` 中维护，当前为 `v1.0.8beta3.0`；`versionCode` 保持递增，便于覆盖安装之前的版本。
 
 普通 push 由 `.github/workflows/app.yml` 负责编译检查；这个工作流在非上游仓库上不会尝试使用官方的签名 secrets，release 会退回 debug 签名，仅用于验证能编译通过。
 
@@ -99,5 +99,6 @@ gh run watch --repo QFYNAwn/shizuku-extra
 - 背景图不依赖 Android 12；自定义主题色仍需要 Android 12+ 动态取色。
 - 终端：普通用户 / ADB / ADB Shell / Root 四个模式。通过 root 启动 Shizuku Extra 后默认进入 **ADB Shell**（通过服务的 root 身份执行远程命令）；通过 ADB/无线调试启动时默认 ADB；服务未运行时默认普通用户。服务启动或身份变化后，终端会自动跟随新的默认模式（手动选择模式后保持手动选择）。输入 `su` 切换到 Root 模式：优先启动本地 `su`；本地 `su` 不可用且服务以 root 运行时会回退到远程 root shell；没有 root 权限时会提示失败。
 - 终端提示符显示当前模式与目录，例如 `adb-shell:/sdcard #`；执行 `cd` 后目录会更新。
+- 终端右上角显示当前 UID（例如 `UID 0`、`UID 2000`）；Root 模式下输入 `exit` 返回进入 Root 前的模式，在 ADB Shell 或 ADB 模式下输入 `exit` 返回普通用户模式。
 - 终端是逐条命令的命令行控制台，没有完整 TTY，`top`、`vi` 等全屏程序不可用。
 - 液态玻璃的模糊作用于流动背景层；卡片、底部导航和终端表面透出模糊后的清透背景。

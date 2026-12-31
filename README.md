@@ -13,7 +13,7 @@ The latest stable release is **v1.0.7**. The first stable release, v1.0.0, was r
 - **Liquid Glass UI**: transparent glass surfaces, a translucent app bar instead of a solid top block, live backdrop blur with separate Gaussian blur and refraction switches (Android 12+/13+), plus bottom Home / Terminal navigation with a horizontal slide transition.
 - **Flowing light**: a switchable slow light sweep across the Liquid Glass surface.
 - **Swipe navigation**: swipe left or right over the Home card list or Terminal content to switch between Home and Terminal.
-- **Terminal**: User, ADB, ADB Shell, and Root modes; a prompt that shows the current directory; terminal sessions survive tab switches; `su` switches to Root.
+- **Terminal**: User, ADB, ADB Shell, and Root modes; a prompt that shows the current directory and the top-right UID; terminal sessions survive tab switches; `su` switches to Root, and `exit` steps back to the previous shell, then to User.
 - **Appearance**: custom theme colors generated from a picked color, plus a custom background image.
 - **App authorization**: every installed app is shown in the authorization list, with search, All / Authorized / Unauthorized filters, and authorized apps pinned to the top (user apps first within each group, then system apps). The ADB-start and root-start buttons follow the current Shizuku start mode; apps must declare a Shizuku API permission to use the grant, otherwise a warning is shown.
 - **Android 16 wireless debugging fixes**: pairing and start discovery work when adbd advertises its Wi-Fi address instead of 127.0.0.1, and the required local network / Nearby Devices permission is requested. The USB/computer ADB start path does not need that permission.

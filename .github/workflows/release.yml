@@ -102,6 +102,7 @@ jobs:
           - Liquid Glass UI with live backdrop blur on Android 12+, custom theme colors, and a custom background image
           - Gaussian blur has its own switch in Appearance (Android 12+, while Liquid Glass is enabled)
           - Liquid Glass refraction can be toggled separately in Appearance (Android 13+, while Liquid Glass is enabled)
+          - Flowing light sweep can be toggled separately in Appearance (while Liquid Glass is enabled)
           - Swipe left or right above the bottom navigation to switch between Home and Terminal
           - Built-in terminal with User, ADB, ADB Shell, and Root modes
           - Terminal prompt shows the current directory and updates after cd

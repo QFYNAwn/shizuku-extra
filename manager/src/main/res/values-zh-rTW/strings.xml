@@ -51,7 +51,7 @@
     <string name="home_learn_more_description">瞭解如何使用 Shizuku 開發</string>
     <string name="home_learn_more_extra_title">瞭解 Shizuku Extra</string>
     <string name="home_learn_more_extra_description">瞭解這個分支及其功能</string>
-    <string name="home_learn_more_extra_dialog_message"><![CDATA[<p><b>Shizuku Extra</b> 是由 QFYNAwn 維護的 Shizuku 獨立版本分支，增加了更清透的液態玻璃介面（可分開開關高斯模糊和折射效果）、自訂主題色、自訂背景圖和內建終端機。在底部導覽上方左右滑動即可在首頁與終端機之間切換。</p><p>終端機支援一般使用者、ADB、ADB Shell 和 Root 模式，提示字元會顯示目前目錄，並能隨服務身分變化自動切換；也可以使用 <b>su</b> 切換到本機 Root。</p><p>Shizuku Extra 既能授權宣告官方 Shizuku API 權限的應用程式，也相容自己的 API 權限。建議同時只執行一個 Shizuku 服務。</p>]]></string>
+    <string name="home_learn_more_extra_dialog_message"><![CDATA[<p><b>Shizuku Extra</b> 是由 QFYNAwn 維護的 Shizuku 獨立版本分支，增加了更清透的液態玻璃介面（可分開開關高斯模糊、折射和流光效果）、自訂主題色、自訂背景圖和內建終端機。在底部導覽上方左右滑動即可在首頁與終端機之間切換。</p><p>終端機支援一般使用者、ADB、ADB Shell 和 Root 模式，提示字元會顯示目前目錄，並能隨服務身分變化自動切換；也可以使用 <b>su</b> 切換到本機 Root。</p><p>Shizuku Extra 既能授權宣告官方 Shizuku API 權限的應用程式，也相容自己的 API 權限。建議同時只執行一個 Shizuku 服務。</p>]]></string>
 
     <string name="local_network_permission_denied_title">需要本機網路權限</string>
     <string name="local_network_permission_denied_message">Shizuku Extra 需要存取本機網路才能搜尋無線偵錯配對服務。請在應用程式設定中允許「附近裝置」或本機網路權限。</string>
@@ -151,11 +151,13 @@
     <string name="adb_pairing_tutorial_content_network_limation_not_foreground">某些系統 (例如 MIUI) 不允許應用程式在不可見時存取網路，即使應用程式已按標準使用前景服務。請在此類系統上為 Shizuku 停用電池效能最佳化功能。</string>
     <string name="settings_use_system_color">使用系統主題色彩</string>
     <string name="settings_liquid_glass">液態玻璃</string>
-    <string name="settings_liquid_glass_summary">首頁與終端機使用清透動態玻璃；高斯模糊和折射效果可分開開關（Android 12+/13+）</string>
+    <string name="settings_liquid_glass_summary">首頁與終端機使用清透動態玻璃；高斯模糊、折射和流光效果可分開開關（Android 12+/13+）</string>
     <string name="settings_liquid_glass_blur">高斯模糊</string>
     <string name="settings_liquid_glass_blur_summary">為液態玻璃背景啟用即時高斯模糊（Android 12+）</string>
     <string name="settings_liquid_glass_refraction">折射效果</string>
     <string name="settings_liquid_glass_refraction_summary">為液態玻璃背景添加透鏡折射效果（Android 13+）</string>
+    <string name="settings_liquid_glass_sheen">流光效果</string>
+    <string name="settings_liquid_glass_sheen_summary">為液態玻璃表面添加緩慢流動的流光效果</string>
     <string name="settings_custom_theme">自訂主題</string>
     <string name="settings_custom_theme_summary">使用自己的主題色產生整套 Material 配色（Android 12+）</string>
     <string name="settings_custom_theme_color">主題色</string>

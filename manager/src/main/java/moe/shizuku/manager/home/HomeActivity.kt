@@ -202,11 +202,13 @@ abstract class HomeActivity : AppBarActivity() {
 
         applyLiquidGlass(enabled)
         binding.liquidGlassBackdrop.start()
+        binding.liquidGlassSheen.start()
         checkServerStatus()
     }
 
     override fun onPause() {
         finishTabTransition()
+        binding.liquidGlassSheen.stop()
         binding.liquidGlassBackdrop.stop()
         super.onPause()
     }
@@ -233,6 +235,9 @@ abstract class HomeActivity : AppBarActivity() {
         binding.liquidGlassBackdrop.setBlurEnabled(ThemeHelper.isLiquidGlassBlurEnabled(this))
         binding.liquidGlassBackdrop.setRefractionEnabled(ThemeHelper.isLiquidGlassRefractionEnabled(this))
         binding.liquidGlassBackdrop.setGlassEnabled(enabled)
+        binding.liquidGlassSheen.setSheenEnabled(
+            enabled && ThemeHelper.isLiquidGlassSheenEnabled(this)
+        )
         applyLiquidGlassAppBar(enabled)
         if (enabled) {
             binding.bottomNavigation.setCardBackgroundColor(Color.TRANSPARENT)

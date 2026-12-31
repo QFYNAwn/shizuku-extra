@@ -89,6 +89,13 @@
             android:summary="@string/settings_liquid_glass_refraction_summary"
             android:title="@string/settings_liquid_glass_refraction" />
 
+        <rikka.material.preference.MaterialSwitchPreference
+            android:key="liquid_glass_sheen"
+            android:defaultValue="true"
+            android:dependency="liquid_glass"
+            android:summary="@string/settings_liquid_glass_sheen_summary"
+            android:title="@string/settings_liquid_glass_sheen" />
+
     </PreferenceCategory>
 
 </PreferenceScreen>

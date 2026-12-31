@@ -11,6 +11,13 @@
         android:importantForAccessibility="no"
         android:visibility="gone" />
 
+    <moe.shizuku.manager.widget.LiquidGlassSheenView
+        android:id="@+id/liquid_glass_sheen"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
+
     <LinearLayout
         android:id="@+id/tab_root"
         android:layout_width="match_parent"

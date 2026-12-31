@@ -78,7 +78,7 @@
     <string name="home_learn_more_description">Learn how to develop with Shizuku</string>
     <string name="home_learn_more_extra_title">Learn Shizuku Extra</string>
     <string name="home_learn_more_extra_description">About this fork and its features</string>
-    <string name="home_learn_more_extra_dialog_message"><![CDATA[<p><b>Shizuku Extra</b> is an independently versioned fork of Shizuku maintained by QFYNAwn. It adds a clearer Liquid Glass look with separate Gaussian blur and refraction switches, custom theme colors, a custom background image, and a built-in terminal. Swipe left or right above the bottom navigation to switch between Home and Terminal.</p><p>The terminal supports user, ADB, ADB Shell, and root modes, shows the current working directory, follows the service identity automatically, and can switch to a local root shell with <b>su</b>.</p><p>Shizuku Extra can authorize apps that request the official Shizuku API permission as well as its own API permission. Run only one Shizuku service at a time.</p>]]></string>
+    <string name="home_learn_more_extra_dialog_message"><![CDATA[<p><b>Shizuku Extra</b> is an independently versioned fork of Shizuku maintained by QFYNAwn. It adds a clearer Liquid Glass look with separate Gaussian blur, refraction, and flowing-light switches, custom theme colors, a custom background image, and a built-in terminal. Swipe left or right above the bottom navigation to switch between Home and Terminal.</p><p>The terminal supports user, ADB, ADB Shell, and root modes, shows the current working directory, follows the service identity automatically, and can switch to a local root shell with <b>su</b>.</p><p>Shizuku Extra can authorize apps that request the official Shizuku API permission as well as its own API permission. Run only one Shizuku service at a time.</p>]]></string>
 
     <string name="local_network_permission_denied_title">Local network access required</string>
     <string name="local_network_permission_denied_message">Shizuku Extra needs local network access to find the wireless debugging pairing service. Allow the nearby/local network permission in the app settings.</string>
@@ -140,11 +140,13 @@ With %1$s, in any terminal app, you can connect to and interact with the shell r
     <string name="settings_start_on_boot_summary">For rooted devices, Shizuku is able to start automatically on boot</string>
     <string name="settings_use_system_color">Use system theme color</string>
     <string name="settings_liquid_glass">Liquid glass</string>
-    <string name="settings_liquid_glass_summary">Clear animated glass on the home tabs; Gaussian blur and refraction can be toggled separately (Android 12+/13+)</string>
+    <string name="settings_liquid_glass_summary">Clear animated glass on the home tabs; Gaussian blur, refraction, and flowing light can be toggled separately (Android 12+/13+)</string>
     <string name="settings_liquid_glass_blur">Gaussian blur</string>
     <string name="settings_liquid_glass_blur_summary">Enable live Gaussian blur for the Liquid Glass background (Android 12+)</string>
     <string name="settings_liquid_glass_refraction">Refraction</string>
     <string name="settings_liquid_glass_refraction_summary">Add a lens-like refraction wave to the Liquid Glass background (Android 13+)</string>
+    <string name="settings_liquid_glass_sheen">Flowing light</string>
+    <string name="settings_liquid_glass_sheen_summary">Add a slow moving light sweep across the Liquid Glass surface</string>
     <string name="settings_custom_theme">Custom theme</string>
     <string name="settings_custom_theme_summary">Generate a full Material color scheme from your own theme color (Android 12+)</string>
     <string name="settings_custom_theme_color">Theme color</string>

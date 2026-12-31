@@ -30,7 +30,6 @@ public class BinderSender {
     private static final Logger LOGGER = new Logger("BinderSender");
 
     private static final String PERMISSION_MANAGER = "io.github.qfynawn.shizukuextra.permission.MANAGER";
-    private static final String PERMISSION = "io.github.qfynawn.shizukuextra.permission.API_V23";
 
     private static ShizukuService sShizukuService;
 
@@ -162,7 +161,7 @@ public class BinderSender {
                     ShizukuService.sendBinderToManger(sShizukuService, userId);
                     return;
                 }
-            } else if (ArraysKt.contains(pi.requestedPermissions, PERMISSION)) {
+            } else if (ServerConstants.requestsApiPermission(pi.requestedPermissions)) {
                 ShizukuService.sendBinderToUserApp(sShizukuService, packageName, userId);
                 return;
             }

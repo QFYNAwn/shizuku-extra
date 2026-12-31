@@ -25,6 +25,7 @@ internal class TerminalSession private constructor(
 ) {
     interface Listener {
         fun onOutputLine(line: String)
+        fun onDirectoryChanged(directory: String)
         fun onCommandFinished(commandId: Int, exitCode: Int)
         fun onClosed()
     }
@@ -52,9 +53,11 @@ internal class TerminalSession private constructor(
 
         currentCommandId = commandId
         val endToken = "__SHIZUKU_EXTRA_END_${markerToken}_${commandId}_"
+        val dirToken = "__SHIZUKU_EXTRA_DIR_${markerToken}_${commandId}_"
         val wrapper = "{\n" +
             command + "\n" +
-            "}; __shizuku_extra_ec=\$?; printf '" + endToken + "%s__\\n' \"\$__shizuku_extra_ec\"\n"
+            "}; __shizuku_extra_ec=\$?; printf '" + dirToken + "%s__\\n' \"\$(pwd)\"\n" +
+            "printf '" + endToken + "%s__\\n' \"\$__shizuku_extra_ec\"\n"
 
         try {
             input.write(wrapper.toByteArray(Charsets.UTF_8))
@@ -103,6 +106,20 @@ internal class TerminalSession private constructor(
     private fun handleLine(line: String) {
         val commandId = currentCommandId
         if (commandId != null) {
+            val dirPrefix = "__SHIZUKU_EXTRA_DIR_${markerToken}_${commandId}_"
+            val dirIndex = line.indexOf(dirPrefix)
+            if (dirIndex >= 0) {
+                if (dirIndex > 0) {
+                    listener.onOutputLine(stripAnsi(line.substring(0, dirIndex)))
+                }
+                var directory = line.substring(dirIndex + dirPrefix.length)
+                if (directory.endsWith("__")) {
+                    directory = directory.substring(0, directory.length - 2)
+                }
+                listener.onDirectoryChanged(directory)
+                return
+            }
+
             val prefix = "__SHIZUKU_EXTRA_END_${markerToken}_${commandId}_"
             val index = line.indexOf(prefix)
             if (index >= 0) {

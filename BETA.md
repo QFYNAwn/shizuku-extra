@@ -42,7 +42,7 @@ gh secret set BETA_KEY_PASSWORD --repo QFYNAwn/shizuku-extra --body '<key-passwo
 ## 发布 beta
 
 1. 把改动推送到仓库的**默认分支**（通常是 `master`）。`workflow_dispatch` 工作流必须存在于默认分支，Actions 页面才会出现 **Run workflow** 按钮。
-2. 在仓库打开 **Actions → Beta release → Run workflow**，填写 tag（必须包含 `beta`，例如 `beta-1` 或 `v0.0.7beta`）。
+2. 在仓库打开 **Actions → Beta release → Run workflow**，填写 tag（必须包含 `beta`，例如 `beta-1` 或 `v0.0.8beta`）。
 3. 工作流会：
    - 用 beta keystore 构建 `:manager:assembleRelease`；
    - 上传 `shizuku-extra-<tag>.apk` artifact；
@@ -50,20 +50,21 @@ gh secret set BETA_KEY_PASSWORD --repo QFYNAwn/shizuku-extra --body '<key-passwo
 4. 或使用命令行触发：
 
 ```bash
-gh workflow run beta-release.yml --repo QFYNAwn/shizuku-extra --ref master -f tag=v0.0.7beta
+gh workflow run beta-release.yml --repo QFYNAwn/shizuku-extra --ref master -f tag=v0.0.8beta
 gh run watch --repo QFYNAwn/shizuku-extra
 ```
 
 每次发布请使用新的 tag 和新的提交（APK 的 versionCode 来自 git 提交数）。tag 已存在时工作流会直接失败，不会覆盖已有 Release。
 
-应用的显示版本在根目录 `build.gradle` 的 `versionName` 中维护，当前为 `v0.0.7beta`；`versionCode` 保持递增，便于覆盖安装之前的 beta。
+应用的显示版本在根目录 `build.gradle` 的 `versionName` 中维护，当前为 `v0.0.8beta`；`versionCode` 保持递增，便于覆盖安装之前的 beta。
 
 普通 push 由 `.github/workflows/app.yml` 负责编译检查；这个工作流在非上游仓库上不会尝试使用官方的签名 secrets，release 会退回 debug 签名，仅用于验证能编译通过。
 
 ## 安装说明（写给测试者）
 
 - beta 使用独立包名 `io.github.qfynawn.shizukuextra` 和独立签名，**可以和官方 Shizuku 同时安装**，不需要卸载官方版。
-- Shizuku Extra 是独立的管理器和服务；已经接入官方 Shizuku 的应用仍只会连接官方 Shizuku。
+- Shizuku Extra 是独立的管理器和服务。应用管理页现在既识别声明 Shizuku Extra 自有 API 权限的应用，也识别声明官方 Shizuku API 权限（`moe.shizuku.manager.permission.API_V23`）的应用，因此常规 Shizuku 应用可以出现在列表中并被授权。
+- 升级本版本后需要**停止 Shizuku Extra 服务，再用 root/ADB 重新启动**，并在目标应用中重新启动/强制停止后重开，让应用接收新的 binder。如果官方 Shizuku 服务同时运行，应用可能连接到任一服务；建议只运行一个服务。
 - 底部现在是 **首页 / 终端** 两个按钮；终端已从首页卡片移到底部导航，切换时终端会话保持，页面使用横向滑动过渡。
 - 进入 **设置 → 界面外观 → 液态玻璃** 打开效果；首页、终端和底部导航会使用液态玻璃，其他界面保持原样。
 - 液态玻璃更清透：去掉卡片底部的灰色覆盖，降低白色填充，背景改用更明亮的极光色并增加实时高斯模糊（Android 12 及以上；旧系统保留颜色和半透明效果）。
@@ -72,5 +73,6 @@ gh run watch --repo QFYNAwn/shizuku-extra
 - 自定义背景图：在 **设置 → 界面外观 → 背景图** 选择任意图片。图片会居中裁切、压缩后保存到应用私有目录；其他页面作为带遮罩的窗口背景，首页开启液态玻璃时图片会在玻璃层中模糊并带主题色遮罩，替代原来的极光色块。可用“移除背景图”删除。
 - 背景图不依赖 Android 12；自定义主题色仍需要 Android 12+ 动态取色。
 - 终端：普通用户 / ADB / ADB root / Root 四个模式。通过 root 启动 Shizuku Extra 后默认进入 **ADB root**（通过服务的 root 身份执行远程命令）；通过 ADB/无线调试启动时默认 ADB；服务未运行时默认普通用户。服务启动或身份变化后，终端会自动跟随新的默认模式（手动选择模式后保持手动选择）。输入 `su` 切换到 Root 模式：优先启动本地 `su`；本地 `su` 不可用且服务以 root 运行时会回退到远程 root shell；没有 root 权限时会提示失败。
+- 终端提示符现在显示当前模式与目录，例如 `adb-root:/sdcard #`；执行 `cd` 后目录会更新。
 - 终端是逐条命令的命令行控制台，没有完整 TTY，`top`、`vi` 等全屏程序不可用。
 - 液态玻璃的模糊作用于流动背景层；卡片、底部导航和终端表面透出模糊后的清透背景。

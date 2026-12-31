@@ -28,6 +28,7 @@ class TerminalFragment : Fragment() {
     private var sessionStarted = false
     private var manualMode = false
     private var pendingModeSync = false
+    private var currentDirectory = "/"
     private var updatingChips = false
     private var scrollPending = false
     private var commandId = 0
@@ -51,6 +52,7 @@ class TerminalFragment : Fragment() {
         busy = false
         commandId = 0
         currentMode = TerminalMode.USER
+        currentDirectory = "/"
         manualMode = false
         pendingModeSync = false
 
@@ -202,6 +204,7 @@ class TerminalFragment : Fragment() {
         sessionGeneration++
         busy = false
         commandId = 0
+        currentDirectory = "/"
         updateBusyUi()
         old?.close()
 
@@ -212,6 +215,14 @@ class TerminalFragment : Fragment() {
                     handler.post {
                         if (generation == sessionGeneration) {
                             appendOutputLine(line)
+                        }
+                    }
+                }
+
+                override fun onDirectoryChanged(directory: String) {
+                    handler.post {
+                        if (generation == sessionGeneration && directory.isNotEmpty()) {
+                            currentDirectory = directory
                         }
                     }
                 }
@@ -236,7 +247,7 @@ class TerminalFragment : Fragment() {
             session = TerminalSession.open(mode, info, listener)
             appendOutputLine(getString(R.string.terminal_ready, getString(mode.labelRes)))
             appendOutputLine(getString(R.string.terminal_tty_hint))
-            if (!mode.isRoot && info.rootAvailable) {
+            if (mode != TerminalMode.ROOT && info.rootAvailable) {
                 appendOutputLine(getString(R.string.terminal_su_hint))
             }
             appendPrompt()
@@ -404,7 +415,7 @@ class TerminalFragment : Fragment() {
     }
 
     private fun appendPrompt() {
-        binding.output.append(currentMode.prompt)
+        binding.output.append(currentMode.prompt(currentDirectory))
         scrollToBottom()
     }
 

@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.RecyclerView.AdapterDataObserver
 import moe.shizuku.manager.Helps
 import moe.shizuku.manager.R
 import moe.shizuku.manager.app.AppBarActivity
+import moe.shizuku.manager.authorization.AuthorizationManager
 import moe.shizuku.manager.databinding.AppsActivityBinding
 import moe.shizuku.manager.utils.CustomTabsHelper
 import rikka.lifecycle.Status
@@ -39,6 +40,8 @@ class ApplicationManagementActivity : AppBarActivity() {
         setContentView(binding.root)
 
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        supportActionBar?.title = getString(R.string.home_app_management_title)
+        updateModeSubtitle()
 
         viewModel.packages.observe(this) {
             when (it.status) {
@@ -82,6 +85,21 @@ class ApplicationManagementActivity : AppBarActivity() {
 
     override fun onResume() {
         super.onResume()
+        AuthorizationManager.invalidateGrantedCache()
+        updateModeSubtitle()
         adapter.notifyDataSetChanged()
+    }
+
+    private fun updateModeSubtitle() {
+        val uid = try {
+            Shizuku.getUid()
+        } catch (_: Throwable) {
+            return
+        }
+        val mode = getString(
+            if (uid == 0) R.string.app_management_mode_root
+            else R.string.app_management_mode_adb
+        )
+        supportActionBar?.subtitle = getString(R.string.app_management_current_start_mode, mode)
     }
 }

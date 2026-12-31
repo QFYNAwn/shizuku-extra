@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.content.res.AppCompatResources
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -34,12 +35,15 @@ class AppViewHolder(private val binding: AppListItemBinding) : BaseViewHolder<Pa
     private val icon get() = binding.icon
     private val name get() = binding.title
     private val pkg get() = binding.summary
-    private val switchWidget get() = binding.switchWidget
     private val root get() = binding.requiresRoot
+    private val authorizeAdb get() = binding.authorizeAdb
+    private val authorizeRoot get() = binding.authorizeRoot
 
     init {
         itemView.filterTouchesWhenObscured = true
         itemView.setOnClickListener(this)
+        authorizeAdb.setOnClickListener { onAuthorizationButtonClick(true) }
+        authorizeRoot.setOnClickListener { onAuthorizationButtonClick(false) }
     }
 
     private inline val packageName get() = data.packageName
@@ -49,7 +53,33 @@ class AppViewHolder(private val binding: AppListItemBinding) : BaseViewHolder<Pa
     private var loadIconJob: Job? = null
 
     override fun onClick(v: View) {
-        val context = v.context
+        toggleAuthorization()
+    }
+
+    private fun onAuthorizationButtonClick(adbMode: Boolean) {
+        val currentIsAdb = try {
+            Shizuku.getUid() != 0
+        } catch (_: Throwable) {
+            return
+        }
+        if (currentIsAdb != adbMode) {
+            val context = itemView.context
+            val currentMode = context.getString(
+                if (currentIsAdb) R.string.app_management_mode_adb
+                else R.string.app_management_mode_root
+            )
+            Toast.makeText(
+                context,
+                context.getString(R.string.app_management_wrong_mode, currentMode),
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+        toggleAuthorization()
+    }
+
+    private fun toggleAuthorization() {
+        val context = itemView.context
         try {
             if (AuthorizationManager.granted(packageName, uid)) {
                 AuthorizationManager.revoke(packageName, uid)
@@ -80,6 +110,32 @@ class AppViewHolder(private val binding: AppListItemBinding) : BaseViewHolder<Pa
         adapter.notifyItemChanged(adapterPosition, Any())
     }
 
+    private fun updateAuthorizationViews() {
+        val context = itemView.context
+        val currentIsAdb = try {
+            Shizuku.getUid() != 0
+        } catch (_: Throwable) {
+            true
+        }
+        val authorized = AuthorizationManager.granted(packageName, uid)
+
+        if (currentIsAdb) {
+            authorizeAdb.text = context.getString(
+                if (authorized) R.string.app_management_authorized_adb
+                else R.string.app_management_authorize_adb
+            )
+            authorizeRoot.text = context.getString(R.string.app_management_authorize_root)
+        } else {
+            authorizeAdb.text = context.getString(R.string.app_management_authorize_adb)
+            authorizeRoot.text = context.getString(
+                if (authorized) R.string.app_management_authorized_root
+                else R.string.app_management_authorize_root
+            )
+        }
+        authorizeAdb.alpha = if (currentIsAdb) 1f else 0.45f
+        authorizeRoot.alpha = if (currentIsAdb) 0.45f else 1f
+    }
+
     override fun onBind() {
         val pm = itemView.context.packageManager
         val userId = UserHandleCompat.getUserId(uid)
@@ -91,14 +147,16 @@ class AppViewHolder(private val binding: AppListItemBinding) : BaseViewHolder<Pa
             ai.loadLabel(pm)
         }
         pkg.text = ai.packageName
-        switchWidget.isChecked = AuthorizationManager.granted(packageName, uid)
         root.visibility = if (ai.metaData != null && ai.metaData.getBoolean("moe.shizuku.client.V3_REQUIRES_ROOT")) View.VISIBLE else View.GONE
+        binding.noShizukuApi.visibility =
+            if (AuthorizationManager.isShizukuClient(data)) View.GONE else View.VISIBLE
+        updateAuthorizationViews()
 
         loadIconJob = AppIconCache.loadIconBitmapAsync(context, ai, ai.uid / 100000, icon)
     }
 
     override fun onBind(payloads: List<Any>) {
-        switchWidget.isChecked = AuthorizationManager.granted(packageName, uid)
+        updateAuthorizationViews()
     }
 
     override fun onRecycle() {

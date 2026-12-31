@@ -103,6 +103,7 @@ jobs:
           - Gaussian blur has its own switch in Appearance (Android 12+, while Liquid Glass is enabled)
           - Liquid Glass refraction can be toggled separately in Appearance (Android 13+, while Liquid Glass is enabled)
           - Flowing light sweep can be toggled separately in Appearance (while Liquid Glass is enabled)
+          - App authorization lists every installed app; ADB-start and root-start authorization buttons follow the current Shizuku start mode
           - Swipe left or right above the bottom navigation to switch between Home and Terminal
           - Built-in terminal with User, ADB, ADB Shell, and Root modes
           - Terminal prompt shows the current directory and updates after cd

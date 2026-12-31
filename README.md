@@ -15,7 +15,7 @@ The latest stable release is **v1.0.7**. The first stable release, v1.0.0, was r
 - **Swipe navigation**: swipe left or right above the bottom navigation to switch between Home and Terminal.
 - **Terminal**: User, ADB, ADB Shell, and Root modes; a prompt that shows the current directory; terminal sessions survive tab switches; `su` switches to Root.
 - **Appearance**: custom theme colors generated from a picked color, plus a custom background image.
-- **App authorization**: standard apps that request the official Shizuku API permission can be authorized alongside apps using Shizuku Extra's own permission.
+- **App authorization**: every installed app is shown in the authorization list (user apps first, then system apps). The ADB-start and root-start buttons follow the current Shizuku start mode; apps must declare a Shizuku API permission to use the grant, otherwise a warning is shown.
 - **Android 16 wireless debugging fixes**: pairing and start discovery work when adbd advertises its Wi-Fi address instead of 127.0.0.1, and the required local network / Nearby Devices permission is requested. The USB/computer ADB start path does not need that permission.
 - **Independent package**: `io.github.qfynawn.shizukuextra`, so it can be installed alongside the official Shizuku app. Run only one Shizuku service at a time because the authorization configuration is shared.
 - **In-app information**: "Learn Shizuku Extra" opens an in-app introduction, and the About dialog links to this repository.

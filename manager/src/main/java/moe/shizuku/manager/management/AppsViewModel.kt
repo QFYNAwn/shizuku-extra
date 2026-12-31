@@ -36,6 +36,7 @@ class AppsViewModel(context: Context) : ViewModel() {
             try {
                 val list: MutableList<PackageInfo> = ArrayList()
                 var count = 0
+                AuthorizationManager.invalidateGrantedCache()
                 for (pi in AuthorizationManager.getPackages()) {
                     list.add(pi)
                     if (AuthorizationManager.granted(pi.packageName, pi.applicationInfo!!.uid)) count++

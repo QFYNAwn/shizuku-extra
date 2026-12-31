@@ -50,12 +50,21 @@
     <string name="home_learn_more_description">了解如何使用 Shizuku 开发</string>
     <string name="home_learn_more_extra_title">了解 Shizuku Extra</string>
     <string name="home_learn_more_extra_description">了解这个分支及其功能</string>
-    <string name="home_learn_more_extra_dialog_message"><![CDATA[<p><b>Shizuku Extra</b> 是由 QFYNAwn 维护的 Shizuku 独立版本分支，增加了更清透的液态玻璃界面（可分别开关高斯模糊、折射和流光效果）、自定义主题色、自定义背景图和内置终端。在底部导航上方左右滑动即可在首页与终端之间切换。</p><p>终端支持普通用户、ADB、ADB Shell 和 Root 模式，提示符会显示当前目录，并能随服务身份变化自动切换；也可以使用 <b>su</b> 切换到本地 Root。</p><p>Shizuku Extra 既能授权声明官方 Shizuku API 权限的应用，也兼容自己的 API 权限。建议同时只运行一个 Shizuku 服务。</p>]]></string>
+    <string name="home_learn_more_extra_dialog_message"><![CDATA[<p><b>Shizuku Extra</b> 是由 QFYNAwn 维护的 Shizuku 独立版本分支，增加了更清透的液态玻璃界面（可分别开关高斯模糊、折射和流光效果）、自定义主题色、自定义背景图和内置终端。在底部导航上方左右滑动即可在首页与终端之间切换。</p><p>终端支持普通用户、ADB、ADB Shell 和 Root 模式，提示符会显示当前目录，并能随服务身份变化自动切换；也可以使用 <b>su</b> 切换到本地 Root。</p><p>应用授权列表显示所有已安装应用；ADB 启动授权和 Root 启动授权按钮会根据当前 Shizuku 启动方式启用。应用需声明 Shizuku API 权限才能使用授权。建议同时只运行一个 Shizuku 服务。</p>]]></string>
 
     <string name="local_network_permission_denied_title">需要本地网络权限</string>
     <string name="local_network_permission_denied_message">Shizuku Extra 需要访问本地网络才能搜索无线调试配对服务。请在应用设置中允许“附近设备”或本地网络权限。</string>
     <string name="local_network_permission_open_settings">打开应用设置</string>
     <string name="app_management_item_summary_requires_root">* 需要以 root 执行的 Shizuku</string>
+    <string name="app_management_item_summary_no_api">未声明 Shizuku API 权限，授权不会生效。</string>
+    <string name="app_management_mode_adb">ADB Shell（uid 2000）</string>
+    <string name="app_management_mode_root">Root（uid 0）</string>
+    <string name="app_management_current_start_mode">当前启动方式：%1$s</string>
+    <string name="app_management_wrong_mode">当前启动方式为 %1$s，请使用对应的授权按钮。</string>
+    <string name="app_management_authorize_adb">ADB 启动授权</string>
+    <string name="app_management_authorize_root">Root 启动授权</string>
+    <string name="app_management_authorized_adb">✓ ADB 启动已授权</string>
+    <string name="app_management_authorized_root">✓ Root 启动已授权</string>
     <string name="settings_translation_contributors">翻译贡献者</string>
     <string name="translation_contributors"/>
     <string name="settings_translation">参与翻译</string>
@@ -177,7 +186,7 @@
     <string name="custom_theme_hue_value">%1$d°</string>
     <string name="custom_theme_percent_value">%1$d%%</string>
     <string name="custom_theme_apply">应用</string>
-    <string name="home_app_management_empty">已请求或声明 Shizuku 的应用程序将显示在此处。</string>
+    <string name="home_app_management_empty">未找到已安装应用。</string>
     <string name="home_adb_is_limited_title">您需要进行额外的步骤</string>
     <string name="home_adb_is_limited_description">您的设备制造商限制了 adb 的权限，使用 Shizuku 的应用无法正常工作。\n\n通常，在“开发者选项”中调整一些选项即可解除此限制。请阅读帮助来了解具体的操作方式。\n\n您可能需要重新启动 Shizuku 以使操作生效。</string>
 </resources>

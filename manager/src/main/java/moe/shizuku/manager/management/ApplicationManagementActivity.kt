@@ -24,6 +24,7 @@ class ApplicationManagementActivity : AppBarActivity() {
     private var allItems: List<AppItem> = emptyList()
     private var filter = AppFilter.ALL
     private var searchQuery = ""
+    private var hasLoaded = false
 
     private val binderDeadListener = Shizuku.OnBinderDeadListener {
         if (!isFinishing) {
@@ -50,6 +51,7 @@ class ApplicationManagementActivity : AppBarActivity() {
             when (it.status) {
                 Status.SUCCESS -> {
                     allItems = it.data ?: emptyList()
+                    hasLoaded = true
                     applyFilter(scrollToTop = true)
                 }
                 Status.ERROR -> {
@@ -129,6 +131,10 @@ class ApplicationManagementActivity : AppBarActivity() {
 
     private fun applyFilter(scrollToTop: Boolean = false) {
         if (isFinishing || isDestroyed) return
+        if (!hasLoaded) {
+            adapter.updateLoading()
+            return
+        }
 
         val authorized = HashMap<Int, Boolean>()
         fun isAuthorized(item: AppItem): Boolean = authorized.getOrPut(item.uid) {

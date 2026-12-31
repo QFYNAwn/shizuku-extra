@@ -12,6 +12,7 @@ public class AppsAdapter extends BaseRecyclerViewAdapter<ClassCreatorPool> {
 
         getCreatorPool().putRule(AppItem.class, AppViewHolder.CREATOR);
         getCreatorPool().putRule(AppListHeader.class, AppListHeaderViewHolder.CREATOR);
+        getCreatorPool().putRule(AppListLoading.class, AppListLoadingViewHolder.CREATOR);
         getCreatorPool().putRule(Object.class, EmptyViewHolder.CREATOR);
         setHasStableIds(true);
     }
@@ -21,6 +22,9 @@ public class AppsAdapter extends BaseRecyclerViewAdapter<ClassCreatorPool> {
         Object item = getItemAt(position);
         if (item instanceof AppListHeader) {
             return Long.MIN_VALUE;
+        }
+        if (item instanceof AppListLoading) {
+            return Long.MIN_VALUE + 2L;
         }
         if (item instanceof AppItem) {
             AppItem app = (AppItem) item;
@@ -42,6 +46,12 @@ public class AppsAdapter extends BaseRecyclerViewAdapter<ClassCreatorPool> {
         } else {
             getItems().addAll(data);
         }
+        notifyDataSetChanged();
+    }
+
+    public void updateLoading() {
+        getItems().clear();
+        getItems().add(AppListLoading.INSTANCE);
         notifyDataSetChanged();
     }
 }

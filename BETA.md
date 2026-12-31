@@ -70,13 +70,14 @@ gh run watch --repo QFYNAwn/shizuku-extra
 
 每次发布请使用新的 tag 和新的提交（APK 的 versionCode 来自 git 提交数）。tag 已存在时工作流会直接失败，不会覆盖已有 Release。
 
-应用的显示版本在根目录 `build.gradle` 的 `versionName` 中维护，当前为 `v1.0.8beta3.0`；`versionCode` 保持递增，便于覆盖安装之前的版本。
+应用的显示版本在根目录 `build.gradle` 的 `versionName` 中维护，当前为 `v1.0.8beta4.0`；`versionCode` 保持递增，便于覆盖安装之前的版本。
 
 普通 push 由 `.github/workflows/app.yml` 负责编译检查；这个工作流在非上游仓库上不会尝试使用官方的签名 secrets，release 会退回 debug 签名，仅用于验证能编译通过。
 
 ## 安装说明
 
 - 发布包使用独立包名 `io.github.qfynawn.shizukuextra` 和独立签名，**可以和官方 Shizuku 同时安装**，不需要卸载官方版。
+- 应用授权页加载应用列表时显示不定进度加载动画和“正在加载应用…”提示。
 - 应用授权页显示**所有已安装应用**，支持搜索、全部 / 已授权 / 未授权筛选，已授权应用置顶（组内用户应用在前，系统应用在后）。每个应用有“ADB 启动授权”和“Root 启动授权”两个按钮；只有与当前 Shizuku 启动身份一致的按钮可执行授权，另一个会提示当前启动方式。授权状态只有一份，应用需声明 Shizuku API 权限（自有或官方）才能实际使用；未声明时会显示提示。
 - 升级后需要**停止 Shizuku Extra 服务，再用 root/ADB 重新启动**，并在目标应用中重新启动/强制停止后重开，让应用接收新的 binder。
 - 官方 Shizuku 与 Shizuku Extra **共用授权配置文件**，并且都会向应用发送 binder；请只运行其中一个服务。如果官方 Shizuku 服务正在运行，请先停止它，再重新启动 Shizuku Extra 和目标应用。

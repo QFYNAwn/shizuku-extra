@@ -66,6 +66,7 @@
     <string name="app_management_authorize_root">Root 啟動授權</string>
     <string name="app_management_authorized_adb">✓ ADB 啟動已授權</string>
     <string name="app_management_authorized_root">✓ Root 啟動已授權</string>
+    <string name="app_management_loading">正在載入應用程式…</string>
     <string name="app_management_search">搜尋應用程式</string>
     <string name="app_management_search_hint">搜尋應用程式名稱或套件名稱</string>
     <string name="app_management_filter_all">全部</string>

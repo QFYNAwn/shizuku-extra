@@ -101,6 +101,7 @@
     <string name="app_management_authorize_root">Authorize (Root start)</string>
     <string name="app_management_authorized_adb">✓ Authorized (ADB start)</string>
     <string name="app_management_authorized_root">✓ Authorized (Root start)</string>
+    <string name="app_management_loading">Loading applications…</string>
     <string name="app_management_search">Search applications</string>
     <string name="app_management_search_hint">Search app name or package</string>
     <string name="app_management_filter_all">All</string>

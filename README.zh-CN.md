@@ -2,9 +2,9 @@
 
 [English](README.md) | **简体中文**
 
-Shizuku Extra 是 Android 上 [Shizuku](https://github.com/RikkaApps/Shizuku) 的独立版本分支。它保留 Shizuku 的特权应用模型，同时增加了更清透的液态玻璃界面、外观定制和内置终端。
+Shizuku Extra 是 Android 上 [Shizuku](https://github.com/RikkaApps/Shizuku) 的独立版本分支。它保留 Shizuku 的特权应用模型，同时增加了更清透的液态玻璃界面、外观定制、内置终端（支持 su/exit 与 UID 显示）、可搜索的全部应用授权，以及可选的服务看门狗（Root/ADB 启动自动恢复）。
 
-最新正式版为 **v1.0.7**。首个正式版 v1.0.0 由 v0.1.0beta 改名而来。
+最新正式版为 **v1.0.8**。首个正式版 v1.0.0 由 v0.1.0beta 改名而来。
 
 ## 功能亮点
 

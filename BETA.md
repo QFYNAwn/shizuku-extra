@@ -43,13 +43,13 @@ gh secret set BETA_KEY_PASSWORD --repo QFYNAwn/shizuku-extra --body '<key-passwo
 
 ## 发布正式版
 
-1. 把根目录 `build.gradle` 的 `versionName` 设为与 tag 相同的正式版本号（例如 `v1.0.7`），提交并推送到默认分支。
-2. 在仓库打开 **Actions → Release → Run workflow**，填写 tag（例如 `v1.0.7`）。工作流会校验 tag 与 `versionName` 一致，并拒绝已存在的 tag 或 Release。
+1. 把根目录 `build.gradle` 的 `versionName` 设为与 tag 相同的正式版本号（例如 `v1.0.8`），提交并推送到默认分支。
+2. 在仓库打开 **Actions → Release → Run workflow**，填写 tag（例如 `v1.0.8`）。工作流会校验 tag 与 `versionName` 一致，并拒绝已存在的 tag 或 Release。
 3. 工作流会用现有签名密钥构建 `:manager:assembleRelease`，上传 `shizuku-extra-<tag>.apk` artifact，并创建同名 tag 和**正式 Release**（标记为 latest，不是 prerelease）。
 4. 或使用命令行触发：
 
 ```bash
-gh workflow run release.yml --repo QFYNAwn/shizuku-extra --ref master -f tag=v1.0.7
+gh workflow run release.yml --repo QFYNAwn/shizuku-extra --ref master -f tag=v1.0.8
 gh run watch --repo QFYNAwn/shizuku-extra
 ```
 
@@ -70,7 +70,7 @@ gh run watch --repo QFYNAwn/shizuku-extra
 
 每次发布请使用新的 tag 和新的提交（APK 的 versionCode 来自 git 提交数）。tag 已存在时工作流会直接失败，不会覆盖已有 Release。
 
-应用的显示版本在根目录 `build.gradle` 的 `versionName` 中维护，当前为 `v1.0.8beta5.0`；`versionCode` 保持递增，便于覆盖安装之前的版本。
+应用的显示版本在根目录 `build.gradle` 的 `versionName` 中维护，当前为 `v1.0.8`；`versionCode` 保持递增，便于覆盖安装之前的版本。
 
 普通 push 由 `.github/workflows/app.yml` 负责编译检查；这个工作流在非上游仓库上不会尝试使用官方的签名 secrets，release 会退回 debug 签名，仅用于验证能编译通过。
 

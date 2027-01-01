@@ -213,6 +213,12 @@ abstract class HomeActivity : AppBarActivity() {
         binding.liquidGlassBackdrop.start()
         binding.liquidGlassSheen.start()
         checkServerStatus()
+
+        // Authorization can be changed from the app management screen or a permission dialog
+        // while this activity is paused; reload the count when we come back to the foreground.
+        if (Shizuku.pingBinder()) {
+            appsModel.load(onlyCount = true)
+        }
     }
 
     override fun onPause() {

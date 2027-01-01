@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag, must contain beta (for example: beta-1 or v1.0.9beta)'
+        description: 'Release tag, must contain beta (for example: beta-1 or v1.0.10beta)'
         required: true
         type: string
 
@@ -29,7 +29,7 @@ jobs:
       - name: Validate tag
         run: |
           if [[ ! "$TAG" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || [[ ! "$TAG" =~ beta ]]; then
-            echo "tag must be a valid git tag containing 'beta' (for example: beta-1 or v1.0.9beta)" >&2
+            echo "tag must be a valid git tag containing 'beta' (for example: beta-1 or v1.0.10beta)" >&2
             exit 1
           fi
           if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null 2>&1; then
@@ -106,6 +106,7 @@ jobs:
           - Gaussian backdrop blur behind glass surfaces on Android 12+
           - Flowing light sweep with its own switch under Settings -> Appearance -> Liquid glass
           - Application authorization shows an indeterminate loading spinner while installed apps are being loaded
+          - Home now refreshes the authorized application count after authorization changes when returning to Home
           - Application authorization now lists every installed app, supports search and All / Authorized / Unauthorized filters, pins authorized apps first, and offers ADB-start and root-start buttons for the current start mode; apps without a Shizuku API permission are marked
           - Glass bottom navigation; tinted glass terminal surface
           - Smooth horizontal slide transition between Home and Terminal tabs

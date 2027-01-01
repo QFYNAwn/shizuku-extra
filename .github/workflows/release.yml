@@ -116,6 +116,7 @@ jobs:
           - Independent application id; installable alongside the official Shizuku app
 
           Fixes:
+          - The authorized application count on Home now refreshes after authorization changes when returning to Home
           - Custom theme color dialog now closes immediately after applying a color and no longer reopens
           - Removed the "Participate in translation" entry from Settings
           - Liquid Glass now shows through a translucent app bar instead of a solid top block

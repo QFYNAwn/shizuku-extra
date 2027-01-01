@@ -37,6 +37,7 @@ class RequestPermissionActivity : AppActivity() {
         } catch (e: Throwable) {
             LOGGER.e("dispatchPermissionConfirmationResult")
         }
+        AuthorizationManager.invalidateGrantedCache(requestUid)
     }
 
     private fun checkSelfPermission(): Boolean {

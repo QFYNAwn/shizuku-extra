@@ -103,7 +103,8 @@ jobs:
           - Gaussian blur has its own switch in Appearance (Android 12+, while Liquid Glass is enabled)
           - Liquid Glass refraction can be toggled separately in Appearance (Android 13+, while Liquid Glass is enabled)
           - Flowing light sweep can be toggled separately in Appearance (while Liquid Glass is enabled)
-          - App authorization lists every installed app with a loading spinner, search, and All / Authorized / Unauthorized filters, pins authorized apps first, and shows authorization buttons for the current ADB/root start mode
+          - App authorization lists every installed app with a loading spinner, search, and All / Authorized / Unauthorized filters, pins authorized apps first, then apps that declare a Shizuku API permission, and shows authorization buttons for the current ADB/root start mode
+          - App list loading is faster through cached package, label, and authorization data, with automatic cache refresh on package or service changes
           - Swipe left or right over the Home card list or Terminal content to switch between Home and Terminal, including when started on a scrollable list or terminal output
           - Built-in terminal with User, ADB, ADB Shell, and Root modes
           - Optional service watchdog under Settings -> Startup that restarts a stopped or frozen Shizuku service using the last start method (root or wireless ADB), with a persistent notification, periodic fallback checks, a battery-optimization shortcut, and manual-stop pause

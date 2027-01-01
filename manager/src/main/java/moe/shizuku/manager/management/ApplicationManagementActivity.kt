@@ -156,6 +156,7 @@ class ApplicationManagementActivity : AppBarActivity() {
             }
             .sortedWith(
                 compareByDescending<AppItem> { isAuthorized(it) }
+                    .thenByDescending { it.hasShizukuApi }
                     .thenBy { it.isSystem }
                     .thenBy { it.packageName }
                     .thenBy { it.uid }

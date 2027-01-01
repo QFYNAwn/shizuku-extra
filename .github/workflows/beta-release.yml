@@ -107,6 +107,8 @@ jobs:
           - Flowing light sweep with its own switch under Settings -> Appearance -> Liquid glass
           - Application authorization shows an indeterminate loading spinner while installed apps are being loaded
           - Home now refreshes the authorized application count after authorization changes when returning to Home
+          - Application authorization now pins apps that declare a Shizuku API permission after authorized apps
+          - Application list loading is faster through cached package data, labels, and authorization flags; caches are refreshed when packages or the service change
           - Application authorization now lists every installed app, supports search and All / Authorized / Unauthorized filters, pins authorized apps first, and offers ADB-start and root-start buttons for the current start mode; apps without a Shizuku API permission are marked
           - Glass bottom navigation; tinted glass terminal surface
           - Smooth horizontal slide transition between Home and Terminal tabs

@@ -11,6 +11,12 @@
             android:title="@string/settings_start_on_boot" />
 
         <rikka.material.preference.MaterialSwitchPreference
+            android:key="root_start_adb_shell"
+            android:persistent="false"
+            android:summary="@string/settings_root_start_adb_shell_summary"
+            android:title="@string/settings_root_start_adb_shell" />
+
+        <rikka.material.preference.MaterialSwitchPreference
             android:key="watchdog_enabled"
             android:persistent="false"
             android:title="@string/settings_watchdog"

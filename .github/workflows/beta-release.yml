@@ -100,6 +100,7 @@ jobs:
             - Default mode follows the running Shizuku Extra service identity
             - Type su to switch to root mode
             - ADB Shell can optionally run as UID 2000 (shell) via Settings -> Terminal; Root mode is unaffected
+            - Root starts can be permanently dropped to UID 2000 via Settings -> Startup; Home shows ADB Shell and authorization uses only ADB, while terminal modes stay unchanged
             - No full TTY; top, vi, and other full-screen apps are not supported
           - Bottom navigation with Home and Terminal buttons; terminal state is kept when switching tabs
           - Clearer, more colorful liquid glass with a transparent card base

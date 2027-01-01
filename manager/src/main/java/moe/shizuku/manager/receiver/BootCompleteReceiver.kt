@@ -66,7 +66,7 @@ class BootCompleteReceiver : BroadcastReceiver() {
                 return
             }
 
-            Shell.cmd(Starter.internalCommand).exec()
+            Shell.cmd(Starter.rootCommand).exec()
         } finally {
             WatchdogCore.endManualStart()
         }

@@ -1,5 +1,6 @@
 package moe.shizuku.manager.starter
 
+import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.application
 import java.io.File
 
@@ -12,4 +13,11 @@ object Starter {
     val adbCommand = "adb shell $userCommand"
 
     val internalCommand = "$userCommand --apk=${application.applicationInfo.sourceDir}"
+
+    val rootCommand: String
+        get() = internalCommand + if (ShizukuSettings.isRootStartAdbShellEnabled()) {
+            " --auto-adb-shell"
+        } else {
+            ""
+        }
 }

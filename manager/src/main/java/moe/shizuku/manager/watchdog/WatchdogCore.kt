@@ -14,6 +14,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import moe.shizuku.manager.ServiceMode
 import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.ShizukuSettings.LaunchMethod
 import moe.shizuku.manager.adb.AdbClient
@@ -84,8 +85,9 @@ object WatchdogCore {
             if (!Shizuku.pingBinder()) return
             val uid = Shizuku.getUid()
             if (uid != -1) {
+                val autoAdbShell = ServiceMode.isAutoAdbShell()
                 ShizukuSettings.setLastLaunchMode(
-                    if (uid == 0) LaunchMethod.ROOT else LaunchMethod.ADB
+                    if (uid == 0 || autoAdbShell) LaunchMethod.ROOT else LaunchMethod.ADB
                 )
             }
         } catch (t: Throwable) {
@@ -171,7 +173,7 @@ object WatchdogCore {
                 Log.w(TAG, "Root restart requested, but the root shell is unavailable")
                 return
             }
-            Shell.cmd(Starter.internalCommand).exec()
+            Shell.cmd(Starter.rootCommand).exec()
         } catch (t: Throwable) {
             Log.w(TAG, "Root restart failed", t)
         }

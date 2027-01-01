@@ -20,11 +20,13 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.preference.*
 import androidx.recyclerview.widget.RecyclerView
+import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import moe.shizuku.manager.R
+import moe.shizuku.manager.ServiceMode
 import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.ShizukuSettings.KEEP_START_ON_BOOT
 import moe.shizuku.manager.app.ThemeBackground
@@ -37,12 +39,14 @@ import moe.shizuku.manager.ktx.isComponentEnabled
 import moe.shizuku.manager.ktx.setComponentEnabled
 import moe.shizuku.manager.ktx.toHtml
 import moe.shizuku.manager.receiver.BootCompleteReceiver
+import moe.shizuku.manager.starter.Starter
 import moe.shizuku.manager.watchdog.WatchdogCore
 import moe.shizuku.manager.watchdog.WatchdogService
 import rikka.core.util.ResourceUtils
 import rikka.material.app.LocaleDelegate
 import rikka.recyclerview.addEdgeSpacing
 import rikka.recyclerview.fixEdgeEffect
+import rikka.shizuku.Shizuku
 import rikka.shizuku.manager.ShizukuLocales
 import rikka.widget.borderview.BorderRecyclerView
 import java.util.*
@@ -55,6 +59,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
     private lateinit var nightModePreference: IntegerSimpleMenuPreference
     private lateinit var blackNightThemePreference: TwoStatePreference
     private lateinit var startOnBootPreference: TwoStatePreference
+    private lateinit var rootStartAdbShellPreference: TwoStatePreference
     private lateinit var watchdogPreference: TwoStatePreference
     private lateinit var watchdogBackgroundPreference: Preference
     private lateinit var startupPreference: PreferenceCategory
@@ -95,6 +100,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
         nightModePreference = findPreference(KEY_NIGHT_MODE)!!
         blackNightThemePreference = findPreference(KEY_BLACK_NIGHT_THEME)!!
         startOnBootPreference = findPreference(KEEP_START_ON_BOOT)!!
+        rootStartAdbShellPreference = findPreference(ShizukuSettings.ROOT_START_ADB_SHELL)!!
         watchdogPreference = findPreference(ShizukuSettings.WATCHDOG_ENABLED)!!
         watchdogBackgroundPreference = findPreference("watchdog_background")!!
         startupPreference = findPreference("startup")!!
@@ -121,6 +127,18 @@ class SettingsFragment : PreferenceFragmentCompat() {
                     context.packageManager.setComponentEnabled(componentName, newValue)
                     context.packageManager.isComponentEnabled(componentName) == newValue
                 } else false
+            }
+
+        rootStartAdbShellPreference.isChecked = ShizukuSettings.isRootStartAdbShellEnabled()
+        rootStartAdbShellPreference.onPreferenceChangeListener =
+            Preference.OnPreferenceChangeListener { _: Preference?, newValue: Any ->
+                if (newValue is Boolean) {
+                    ShizukuSettings.setRootStartAdbShellEnabled(newValue)
+                    applyRootStartAdbShell(newValue)
+                    true
+                } else {
+                    false
+                }
             }
 
         watchdogPreference.isChecked = ShizukuSettings.isWatchdogEnabled()
@@ -269,6 +287,61 @@ class SettingsFragment : PreferenceFragmentCompat() {
             translationContributorsPreference.summary = contributors
         } else {
             translationContributorsPreference.isVisible = false
+        }
+    }
+
+    private fun applyRootStartAdbShell(enabled: Boolean) {
+        val uid = try {
+            if (!Shizuku.pingBinder()) return
+            Shizuku.getUid()
+        } catch (_: Throwable) {
+            return
+        }
+        val autoAdbShell = ServiceMode.isAutoAdbShell()
+        val restart = if (enabled) uid == 0 else autoAdbShell
+        if (!restart) {
+            return
+        }
+
+        val appContext = requireContext().applicationContext
+        Toast.makeText(
+            appContext,
+            R.string.settings_root_start_adb_shell_restarting,
+            Toast.LENGTH_SHORT
+        ).show()
+
+        CoroutineScope(Dispatchers.IO).launch {
+            WatchdogCore.beginManualStart()
+            try {
+                if (!Shell.getShell().isRoot) {
+                    Shell.getCachedShell()?.close()
+                }
+                if (!Shell.getShell().isRoot) {
+                    withContext(Dispatchers.Main) {
+                        if (isAdded) {
+                            Toast.makeText(
+                                requireContext(),
+                                R.string.settings_root_start_adb_shell_restart_failed,
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
+                    return@launch
+                }
+                Shell.cmd(Starter.rootCommand).exec()
+            } catch (_: Throwable) {
+                withContext(Dispatchers.Main) {
+                    if (isAdded) {
+                        Toast.makeText(
+                            requireContext(),
+                            R.string.settings_root_start_adb_shell_restart_failed,
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+            } finally {
+                WatchdogCore.endManualStart()
+            }
         }
     }
 

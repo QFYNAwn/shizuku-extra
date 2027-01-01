@@ -1,5 +1,6 @@
 package moe.shizuku.manager.terminal
 
+import moe.shizuku.manager.ServiceMode
 import moe.shizuku.manager.utils.EnvironmentUtils
 import rikka.shizuku.Shizuku
 
@@ -9,9 +10,13 @@ internal data class TerminalModeInfo(
     val adbAvailable: Boolean,
     val adbRootAvailable: Boolean,
     val rootAvailable: Boolean,
-    val defaultMode: TerminalMode
+    val defaultMode: TerminalMode,
+    val serviceAutoAdbShell: Boolean = false
 ) {
     val serviceRoot: Boolean
+        get() = serviceRunning && (serviceUid == 0 || serviceAutoAdbShell)
+
+    val remoteRootAvailable: Boolean
         get() = serviceRunning && serviceUid == 0
 
     fun isAvailable(mode: TerminalMode): Boolean {
@@ -39,7 +44,8 @@ internal data class TerminalModeInfo(
                 running = false
             }
 
-            val root = running && uid == 0
+            val autoAdbShell = running && ServiceMode.isAutoAdbShell()
+            val root = running && (uid == 0 || autoAdbShell)
             val adbAvailable = running && !root
             val adbRootAvailable = root
             val rootAvailable = root || EnvironmentUtils.isRooted()
@@ -50,7 +56,8 @@ internal data class TerminalModeInfo(
             }
 
             return TerminalModeInfo(
-                running, uid, adbAvailable, adbRootAvailable, rootAvailable, defaultMode
+                running, uid, adbAvailable, adbRootAvailable, rootAvailable, defaultMode,
+                autoAdbShell
             )
         }
     }

@@ -216,7 +216,11 @@ class TerminalFragment : Fragment() {
             TerminalMode.USER -> Process.myUid()
             TerminalMode.ADB -> if (modeInfo.serviceRunning) modeInfo.serviceUid else null
             TerminalMode.ADB_ROOT -> if (modeInfo.serviceRunning) {
-                if (isAdbShellDowngraded()) 2000 else modeInfo.serviceUid
+                when {
+                    isAdbShellDowngraded() -> 2000
+                    modeInfo.serviceAutoAdbShell -> 0
+                    else -> modeInfo.serviceUid
+                }
             } else {
                 null
             }

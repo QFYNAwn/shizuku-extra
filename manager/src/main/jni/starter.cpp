@@ -47,7 +47,9 @@
 #define ABI "arm64"
 #endif
 
-static void run_server(const char *dex_path, const char *main_class, const char *process_name) {
+static bool drop_to_shell_identity();
+
+static void run_server(const char *dex_path, const char *main_class, const char *process_name, bool auto_adb_shell) {
     if (setenv("CLASSPATH", dex_path, true)) {
         LOGE("can't set CLASSPATH\n");
         exit(EXIT_FATAL_SET_CLASSPATH);
@@ -101,6 +103,9 @@ v_current = (uintptr_t) v + v_size - sizeof(char *); \
     ARG_PUSH(argv, "/system/bin/app_process")
     ARG_PUSH_FMT(argv, "-Djava.class.path=%s", dex_path)
     ARG_PUSH_FMT(argv, "-Dshizuku.library.path=%s", lib_path)
+    if (auto_adb_shell) {
+        ARG_PUSH(argv, "-Dshizuku.autoAdbShell=true")
+    }
     ARG_PUSH_DEBUG_VM_PARAMS(argv)
     ARG_PUSH(argv, "/system/bin")
     ARG_PUSH_FMT(argv, "--nice-name=%s", process_name)
@@ -115,7 +120,7 @@ v_current = (uintptr_t) v + v_size - sizeof(char *); \
     }
 }
 
-static void start_server(const char *path, const char *main_class, const char *process_name) {
+static void start_server(const char *path, const char *main_class, const char *process_name, bool auto_adb_shell) {
     pid_t pid = fork();
     switch (pid) {
         case -1: {
@@ -133,7 +138,10 @@ static void start_server(const char *path, const char *main_class, const char *p
                 dup2(fd, STDERR_FILENO);
                 if (fd > 2) close(fd);
             }
-            run_server(path, main_class, process_name);
+            if (auto_adb_shell && !drop_to_shell_identity()) {
+                _exit(126);
+            }
+            run_server(path, main_class, process_name, auto_adb_shell);
         }
         default: {
             printf("info: shizuku_server pid is %d\n", pid);
@@ -183,7 +191,7 @@ static int switch_cgroup() {
     return -1;
 }
 
-static int run_shell_uid_2000() {
+static bool drop_to_shell_identity() {
     static const gid_t shell_groups[] = {
             2000, // shell
             1004, // input
@@ -202,24 +210,24 @@ static int run_shell_uid_2000() {
     if (getuid() == 0) {
         if (setgroups(sizeof(shell_groups) / sizeof(shell_groups[0]), shell_groups) != 0) {
             perrorf("fatal: setgroups failed: %s\n", strerror(errno));
-            return 126;
+            return false;
         }
         if (setgid(2000) != 0) {
             perrorf("fatal: setgid(2000) failed: %s\n", strerror(errno));
-            return 126;
+            return false;
         }
         if (setuid(2000) != 0) {
             perrorf("fatal: setuid(2000) failed: %s\n", strerror(errno));
-            return 126;
+            return false;
         }
     } else if (getuid() != 2000) {
         perrorf("fatal: ADB Shell downgrade must start as root or shell\n");
-        return 126;
+        return false;
     }
 
     if (getuid() != 2000 || getgid() != 2000) {
         perrorf("fatal: failed to switch to UID/GID 2000\n");
-        return 126;
+        return false;
     }
 
     int fd = open("/proc/self/attr/current", O_WRONLY | O_CLOEXEC);
@@ -234,6 +242,13 @@ static int run_shell_uid_2000() {
     setenv("HOME", "/", 1);
     setenv("USER", "shell", 1);
     setenv("LOGNAME", "shell", 1);
+    return true;
+}
+
+static int run_shell_uid_2000() {
+    if (!drop_to_shell_identity()) {
+        return 126;
+    }
     execl("/system/bin/sh", "/system/bin/sh", (char *) nullptr);
     perrorf("fatal: can't execute shell: %s\n", strerror(errno));
     return 126;
@@ -241,10 +256,13 @@ static int run_shell_uid_2000() {
 
 int main(int argc, char *argv[]) {
     bool shell_uid_2000 = false;
+    bool auto_adb_shell = false;
     std::string apk_path;
     for (int i = 0; i < argc; ++i) {
         if (strcmp(argv[i], "--shell-uid-2000") == 0) {
             shell_uid_2000 = true;
+        } else if (strcmp(argv[i], "--auto-adb-shell") == 0) {
+            auto_adb_shell = true;
         } else if (strncmp(argv[i], "--apk=", 6) == 0) {
             apk_path = argv[i] + 6;
         }
@@ -259,10 +277,13 @@ int main(int argc, char *argv[]) {
         perrorf("fatal: run Shizuku from non root nor adb user (uid=%d).\n", uid);
         exit(EXIT_FATAL_UID);
     }
+    if (auto_adb_shell && uid != 0) {
+        auto_adb_shell = false;
+    }
 
     se::init();
 
-    if (uid == 0) {
+    if (uid == 0 && !auto_adb_shell) {
         switch_cgroup();
 
         if (android_get_device_api_level() >= 29) {
@@ -271,7 +292,7 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    if (uid == 0) {
+    if (uid == 0 && !auto_adb_shell) {
         char *context = nullptr;
         if (se::getcon(&context) == 0) {
             int res = 0;
@@ -314,6 +335,18 @@ int main(int argc, char *argv[]) {
         }
     });
 
+    if (auto_adb_shell) {
+        const char *config = "/data/user_de/0/com.android.shell/shizuku.json";
+        const char *backup = "/data/user_de/0/com.android.shell/shizuku.json.bak";
+        if (chown(config, 2000, 2000) != 0 && errno != ENOENT) {
+            printf("warn: can't chown %s: %s\n", config, strerror(errno));
+        }
+        if (chown(backup, 2000, 2000) != 0 && errno != ENOENT) {
+            printf("warn: can't chown %s: %s\n", backup, strerror(errno));
+        }
+        fflush(stdout);
+    }
+
     if (access(apk_path.c_str(), R_OK) == 0) {
         printf("info: use apk path from argv\n");
         fflush(stdout);
@@ -346,5 +379,5 @@ int main(int argc, char *argv[]) {
     printf("info: starting server...\n");
     fflush(stdout);
     LOGD("start_server");
-    start_server(apk_path.c_str(), SERVER_CLASS_PATH, SERVER_NAME);
+    start_server(apk_path.c_str(), SERVER_CLASS_PATH, SERVER_NAME, auto_adb_shell);
 }

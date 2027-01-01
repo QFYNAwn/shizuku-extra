@@ -56,7 +56,7 @@
     <string name="home_learn_more_description">瞭解如何使用 Shizuku 開發</string>
     <string name="home_learn_more_extra_title">瞭解 Shizuku Extra</string>
     <string name="home_learn_more_extra_description">瞭解這個分支及其功能</string>
-    <string name="home_learn_more_extra_dialog_message"><![CDATA[<p><b>Shizuku Extra</b> 是由 QFYNAwn 維護的 Shizuku 獨立版本分支，增加了更清透的液態玻璃介面（可分開開關高斯模糊、折射和流光效果）、自訂主題色、自訂背景圖和內建終端機。在首頁卡片清單或終端機內容上左右滑動即可在首頁與終端機之間切換。</p><p>終端機支援一般使用者、ADB、ADB Shell 和 Root 模式，提示字元會顯示目前目錄、右上角顯示目前 UID，並能隨服務身分變化自動切換；也可以使用 <b>su</b> 切換到本機 Root。輸入 <b>exit</b> 會返回之前的 Shell；在 ADB Shell 或 ADB 模式再次輸入 <b>exit</b> 會退出到一般使用者模式。設定 → 啟動中的看門狗可在服務被停止或凍結後按上次啟動方式自動重新啟動。設定 → 終端機中的開關可選擇讓 ADB Shell 以 UID 2000（shell）執行，Root 模式不受影響。</p><p>應用程式授權清單顯示所有已安裝應用程式，支援搜尋、全部 / 已授權 / 未授權篩選，已授權應用程式置頂，其次為宣告了 Shizuku API 權限的應用程式；ADB 啟動授權和 Root 啟動授權按鈕會依目前 Shizuku 啟動方式啟用。應用程式需宣告 Shizuku API 權限才能使用授權。建議同時只執行一個 Shizuku 服務。</p>]]></string>
+    <string name="home_learn_more_extra_dialog_message"><![CDATA[<p><b>Shizuku Extra</b> 是由 QFYNAwn 維護的 Shizuku 獨立版本分支，增加了更清透的液態玻璃介面（可分開開關高斯模糊、折射和流光效果）、自訂主題色、自訂背景圖和內建終端機。在首頁卡片清單或終端機內容上左右滑動即可在首頁與終端機之間切換。</p><p>終端機支援一般使用者、ADB、ADB Shell 和 Root 模式，提示字元會顯示目前目錄、右上角顯示目前 UID，並能隨服務身分變化自動切換；也可以使用 <b>su</b> 切換到本機 Root。輸入 <b>exit</b> 會返回之前的 Shell；在 ADB Shell 或 ADB 模式再次輸入 <b>exit</b> 會退出到一般使用者模式。設定 → 啟動中的看門狗可在服務被停止或凍結後按上次啟動方式自動重新啟動。設定 → 終端機中的開關可選擇讓 ADB Shell 以 UID 2000（shell）執行，Root 模式不受影響。設定 → 啟動中的獨立開關可讓以 Root 啟動的服務永久降為 UID 2000；首頁與授權頁隨後使用 ADB Shell，終端機模式保持不變。</p><p>應用程式授權清單顯示所有已安裝應用程式，支援搜尋、全部 / 已授權 / 未授權篩選，已授權應用程式置頂，其次為宣告了 Shizuku API 權限的應用程式；ADB 啟動授權和 Root 啟動授權按鈕會依目前 Shizuku 啟動方式啟用。應用程式需宣告 Shizuku API 權限才能使用授權。建議同時只執行一個 Shizuku 服務。</p>]]></string>
 
     <string name="local_network_permission_denied_title">需要本機網路權限</string>
     <string name="local_network_permission_denied_message">Shizuku Extra 需要存取本機網路才能搜尋無線偵錯配對服務。請在應用程式設定中允許「附近裝置」或本機網路權限。</string>
@@ -118,6 +118,10 @@
     <string name="settings_watchdog_background_summary">關閉電池最佳化；部分系統還需要在系統管家中允許自動啟動。</string>
     <string name="settings_watchdog_background_ignored">電池最佳化已關閉；部分系統還需要允許自動啟動。</string>
     <string name="settings_watchdog_notification_denied">未允許通知，看門狗的常駐通知可能不可見。</string>
+    <string name="settings_root_start_adb_shell">Root 啟動時降為 ADB Shell（UID 2000）</string>
+    <string name="settings_root_start_adb_shell_summary">服務以 Root 啟動時永久降為 UID 2000。首頁顯示 ADB Shell，授權頁只允許 ADB 授權。切換會重新啟動服務；終端機模式保持不變。</string>
+    <string name="settings_root_start_adb_shell_restarting">正在重新啟動 Shizuku Extra 以套用 UID 2000 設定…</string>
+    <string name="settings_root_start_adb_shell_restart_failed">無法自動重新啟動服務；設定將在下次 Root 啟動時生效。</string>
     <string name="settings_terminal_adb_shell_uid_2000">ADB Shell 降為 UID 2000</string>
     <string name="settings_terminal_adb_shell_uid_2000_summary">服務以 Root 執行時，ADB Shell 預設為 Root 工作階段。開啟後將以 UID 2000（shell）執行；Root 模式不受影響。</string>
     <string name="settings_start_on_boot">在開機時啟動 (Root)</string>

@@ -27,6 +27,7 @@ public class ShizukuSettings {
     public static final String KEEP_START_ON_BOOT = "start_on_boot";
     public static final String WATCHDOG_ENABLED = "watchdog_enabled";
     public static final String TERMINAL_ADB_SHELL_UID_2000 = "terminal_adb_shell_uid_2000";
+    public static final String ROOT_START_ADB_SHELL = "root_start_adb_shell";
     private static final String WATCHDOG_USER_STOPPED = "watchdog_user_stopped";
 
     private static SharedPreferences sPreferences;
@@ -101,6 +102,14 @@ public class ShizukuSettings {
 
     public static void setTerminalAdbShellUid2000Enabled(boolean enabled) {
         getPreferences().edit().putBoolean(TERMINAL_ADB_SHELL_UID_2000, enabled).apply();
+    }
+
+    public static boolean isRootStartAdbShellEnabled() {
+        return getPreferences().getBoolean(ROOT_START_ADB_SHELL, false);
+    }
+
+    public static void setRootStartAdbShellEnabled(boolean enabled) {
+        getPreferences().edit().putBoolean(ROOT_START_ADB_SHELL, enabled).apply();
     }
 
     public static boolean isWatchdogUserStopped() {

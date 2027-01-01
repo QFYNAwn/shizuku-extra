@@ -53,7 +53,7 @@ class HomeAdapter(private val homeModel: HomeViewModel, private val appsModel: A
 
         if (isPrimaryUser) {
             val root = EnvironmentUtils.isRooted()
-            val rootRestart = running && status.uid == 0
+            val rootRestart = running && (status.uid == 0 || status.autoAdbShell)
 
             if (root) {
                 addItem(StartRootViewHolder.CREATOR, rootRestart, ID_START_ROOT)

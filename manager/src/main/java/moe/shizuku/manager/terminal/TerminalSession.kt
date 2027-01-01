@@ -22,7 +22,8 @@ internal class TerminalSession private constructor(
     private val input: OutputStream,
     private val output: InputStream,
     private val process: Process?,
-    private val listener: Listener
+    private val listener: Listener,
+    initialInput: String? = null
 ) {
     interface Listener {
         fun onOutputLine(line: String)
@@ -45,6 +46,13 @@ internal class TerminalSession private constructor(
 
     init {
         readerThread.start()
+        if (initialInput != null) {
+            try {
+                input.write(initialInput.toByteArray(Charsets.UTF_8))
+                input.flush()
+            } catch (_: IOException) {
+            }
+        }
     }
 
     fun writeCommand(commandId: Int, command: String) {
@@ -157,17 +165,29 @@ internal class TerminalSession private constructor(
             return when (mode) {
                 TerminalMode.USER -> openLocal("/system/bin/sh", listener)
                 TerminalMode.ADB -> openRemote(listener)
-                TerminalMode.ADB_ROOT -> openRemote(
-                    listener,
-                    if (adbShellUid2000) {
-                        arrayOf(
-                            "-c",
-                            "exec ${shellQuote(Starter.userCommand)} --shell-uid-2000"
-                        )
-                    } else {
-                        emptyArray()
-                    }
-                )
+                TerminalMode.ADB_ROOT -> if (info.serviceAutoAdbShell) {
+                    openLocal(
+                        "su",
+                        listener,
+                        if (adbShellUid2000) {
+                            "exec ${shellQuote(Starter.userCommand)} --shell-uid-2000\n"
+                        } else {
+                            null
+                        }
+                    )
+                } else {
+                    openRemote(
+                        listener,
+                        if (adbShellUid2000) {
+                            arrayOf(
+                                "-c",
+                                "exec ${shellQuote(Starter.userCommand)} --shell-uid-2000"
+                            )
+                        } else {
+                            emptyArray()
+                        }
+                    )
+                }
                 TerminalMode.ROOT -> {
                     var lastError: Throwable? = null
                     if (EnvironmentUtils.isRooted()) {
@@ -178,7 +198,7 @@ internal class TerminalSession private constructor(
                         }
                     }
 
-                    if (info.serviceRoot) {
+                    if (info.remoteRootAvailable) {
                         try {
                             return openRemote(listener)
                         } catch (t: Throwable) {
@@ -193,12 +213,22 @@ internal class TerminalSession private constructor(
             }
         }
 
-        private fun openLocal(command: String, listener: Listener): TerminalSession {
+        private fun openLocal(
+            command: String,
+            listener: Listener,
+            initialInput: String? = null
+        ): TerminalSession {
             val builder = ProcessBuilder(command)
             builder.redirectErrorStream(true)
             builder.directory(File("/"))
             val process = builder.start()
-            return TerminalSession(process.outputStream, process.inputStream, process, listener)
+            return TerminalSession(
+                process.outputStream,
+                process.inputStream,
+                process,
+                listener,
+                initialInput
+            )
         }
 
         private fun shellQuote(value: String): String {

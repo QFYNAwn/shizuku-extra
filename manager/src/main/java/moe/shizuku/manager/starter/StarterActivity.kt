@@ -161,7 +161,7 @@ private class ViewModel(context: Context, root: Boolean, host: String?, port: In
                 }
             }
 
-            Shell.cmd(Starter.internalCommand).to(object : CallbackList<String?>() {
+            Shell.cmd(Starter.rootCommand).to(object : CallbackList<String?>() {
                 override fun onAddElement(s: String?) {
                     sb.append(s).append('\n')
                     postResult()

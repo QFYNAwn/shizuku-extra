@@ -87,10 +87,12 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
     private final ShizukuClientManager clientManager;
     private final ShizukuConfigManager configManager;
     private final int managerAppId;
+    private final boolean autoAdbShell;
 
     public ShizukuService() {
         super();
 
+        autoAdbShell = Boolean.parseBoolean(System.getProperty("shizuku.autoAdbShell", "false"));
         HandlerUtil.setMainHandler(mainHandler);
 
         LOGGER.i("starting server...");
@@ -478,6 +480,13 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
     @Override
     public boolean onTransact(int code, Parcel data, Parcel reply, int flags) throws RemoteException {
         //LOGGER.d("transact: code=%d, calling uid=%d", code, Binder.getCallingUid());
+        if (code == ServerConstants.BINDER_TRANSACTION_isAutoAdbShell) {
+            data.enforceInterface(ShizukuApiConstants.BINDER_DESCRIPTOR);
+            enforceManagerPermission("isAutoAdbShell");
+            reply.writeNoException();
+            reply.writeInt(autoAdbShell ? 1 : 0);
+            return true;
+        }
         if (code == ServerConstants.BINDER_TRANSACTION_getApplications) {
             data.enforceInterface(ShizukuApiConstants.BINDER_DESCRIPTOR);
             int userId = data.readInt();

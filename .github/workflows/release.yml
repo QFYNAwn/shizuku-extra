@@ -116,6 +116,7 @@ jobs:
           - Android 16 wireless debugging pairing/start fixes, including interface-address discovery and the local network / Nearby Devices permission
           - Starting through a computer over USB ADB does not need the wireless network permission
           - In-app "Learn Shizuku Extra" introduction and an About dialog link to this repository
+          - Home now displays the Shizuku Extra app version in the service status card
           - Independent application id; installable alongside the official Shizuku app
 
           Fixes:

@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import moe.shizuku.manager.BuildConfig
 import moe.shizuku.manager.R
 import moe.shizuku.manager.databinding.HomeItemContainerBinding
 import moe.shizuku.manager.databinding.HomeServerStatusBinding
@@ -54,14 +55,14 @@ class ServerStatusViewHolder(private val binding: HomeServerStatusBinding, root:
             context.getString(R.string.home_status_service_not_running, context.getString(R.string.app_name))
         }
         val summary = if (ok) {
-            if (apiVersion != Shizuku.getLatestServiceVersion() || status.patchVersion != ShizukuApiConstants.SERVER_PATCH_VERSION) {
+            if (apiVersion != Shizuku.getLatestServiceVersion() || patchVersion != ShizukuApiConstants.SERVER_PATCH_VERSION) {
                 context.getString(
                     R.string.home_status_service_version_update, user,
-                    "${apiVersion}.${patchVersion}",
+                    BuildConfig.VERSION_NAME,
                     "${Shizuku.getLatestServiceVersion()}.${ShizukuApiConstants.SERVER_PATCH_VERSION}"
                 )
             } else {
-                context.getString(R.string.home_status_service_version, user, "${apiVersion}.${patchVersion}")
+                context.getString(R.string.home_status_service_version, user, BuildConfig.VERSION_NAME)
             }
         } else {
             ""

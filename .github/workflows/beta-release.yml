@@ -127,6 +127,7 @@ jobs:
           - Starting via a computer over USB ADB does not require the local network permission and keeps using the same starter command
           - "Learn Shizuku Extra" opens an in-app introduction; the About GitHub link now points to QFYNAwn/shizuku-extra
           - Terminal's root-started mode is named ADB Root (prompt adb-root)
+          - Home now displays the Shizuku Extra app version in the service status card
           - Independent application id; can be installed alongside official Shizuku
 
           Build commit: ${GITHUB_SHA}

@@ -1,6 +1,7 @@
 package moe.shizuku.manager.app
 
 import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
 import android.view.View
@@ -33,6 +34,13 @@ abstract class AppBarActivity : AppActivity() {
         super.setContentView(getLayoutId())
 
         setSupportActionBar(toolbar)
+
+        if (ThemeBackground.hasBackground(this)) {
+            toolbarContainer.background = ColorDrawable(Color.TRANSPARENT)
+            toolbarContainer.statusBarForeground = ColorDrawable(Color.TRANSPARENT)
+            toolbarContainer.elevation = 0f
+            window?.statusBarColor = Color.TRANSPARENT
+        }
     }
 
     @LayoutRes

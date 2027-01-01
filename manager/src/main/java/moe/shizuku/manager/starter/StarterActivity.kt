@@ -2,6 +2,7 @@ package moe.shizuku.manager.starter
 
 import android.content.Context
 import android.os.Bundle
+import android.os.SystemClock
 import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -190,6 +191,8 @@ private class ViewModel(context: Context, root: Boolean, host: String?, port: In
                 return@launch
             }
 
+            stopExistingService()
+
             AdbClient(host, port, key).runCatching {
                 connect()
                 shellCommand(Starter.internalCommand) {
@@ -203,6 +206,26 @@ private class ViewModel(context: Context, root: Boolean, host: String?, port: In
                 sb.append('\n').append(Log.getStackTraceString(it))
                 postResult(it)
             }
+        }
+    }
+
+    private fun stopExistingService() {
+        try {
+            if (!Shizuku.pingBinder()) return
+
+            sb.append("Stopping existing Shizuku service...").append('\n')
+            postResult()
+            Shizuku.exit()
+
+            val deadline = SystemClock.elapsedRealtime() + 5000L
+            while (Shizuku.pingBinder() && SystemClock.elapsedRealtime() < deadline) {
+                Thread.sleep(100)
+            }
+        } catch (e: Throwable) {
+            sb.append("Failed to stop existing Shizuku service: ")
+                .append(e.message ?: e.javaClass.simpleName)
+                .append('\n')
+            postResult()
         }
     }
 }

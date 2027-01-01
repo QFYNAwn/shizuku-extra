@@ -20,6 +20,7 @@ import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.view.animation.PathInterpolator
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -269,6 +270,11 @@ abstract class HomeActivity : AppBarActivity() {
 
     private fun applyLiquidGlassAppBar(enabled: Boolean) {
         val appBar = appBarLayout ?: return
+        if (ThemeBackground.hasBackground(this)) {
+            appBar.background = ColorDrawable(Color.TRANSPARENT)
+            appBar.elevation = 0f
+            return
+        }
         if (enabled) {
             val surface = MaterialColors.getColor(
                 this,

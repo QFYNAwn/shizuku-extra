@@ -121,7 +121,6 @@ jobs:
 
           Fixes:
           - Custom background images now cover the status bar and app bar on Home and other toolbar screens, with or without Liquid Glass
-          - Starting via wireless ADB now stops an existing Shizuku service first, avoiding the old-process kill failure when a root service is still running
           - The authorized application count on Home now refreshes after authorization changes when returning to Home
           - Custom theme color dialog now closes immediately after applying a color and no longer reopens
           - Removed the "Participate in translation" entry from Settings

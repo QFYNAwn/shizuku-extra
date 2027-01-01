@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag, must contain beta (for example: beta-1 or v1.0.11beta)'
+        description: 'Release tag, must contain beta (for example: beta-1 or v1.1.0beta2.0)'
         required: true
         type: string
 
@@ -29,7 +29,7 @@ jobs:
       - name: Validate tag
         run: |
           if [[ ! "$TAG" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || [[ ! "$TAG" =~ beta ]]; then
-            echo "tag must be a valid git tag containing 'beta' (for example: beta-1 or v1.0.11beta)" >&2
+            echo "tag must be a valid git tag containing 'beta' (for example: beta-1 or v1.1.0beta2.0)" >&2
             exit 1
           fi
           if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null 2>&1; then
@@ -129,7 +129,6 @@ jobs:
           - Terminal's root-started mode is named ADB Root (prompt adb-root)
           - Home now displays the Shizuku Extra app version in the service status card
           - Custom background images now cover the status bar and app bar on Home and other toolbar screens, with or without Liquid Glass
-          - Starting via wireless ADB now stops an existing Shizuku service first, avoiding the old-process kill failure when a root service is still running
           - Independent application id; can be installed alongside official Shizuku
 
           Build commit: ${GITHUB_SHA}

@@ -96,10 +96,10 @@ jobs:
           - Toggle: Settings -> Appearance -> Liquid glass
           - Optional service watchdog in Settings -> Startup: restarts a stopped or frozen Shizuku service using the last start method (root or wireless ADB), with a persistent notification, periodic fallback checks, a battery-optimization shortcut, and manual-stop pause
           - Built-in command-line terminal, reachable from the bottom Home/Terminal tabs
-            - User, ADB, ADB Shell, and Root modes
+            - User, ADB, ADB Root, and Root modes
             - Default mode follows the running Shizuku Extra service identity
             - Type su to switch to root mode
-            - ADB Shell can optionally run as UID 2000 (shell) via Settings -> Terminal; Root mode is unaffected
+            - ADB Root can optionally run as UID 2000 (shell) via Settings -> Terminal; Root mode is unaffected
             - Root starts can be permanently dropped to UID 2000 via Settings -> Startup; Home shows ADB Shell and authorization uses only ADB, while terminal modes stay unchanged
             - No full TTY; top, vi, and other full-screen apps are not supported
           - Bottom navigation with Home and Terminal buttons; terminal state is kept when switching tabs
@@ -119,14 +119,14 @@ jobs:
           - Custom theme color: pick an accent color and generate a full Material color scheme (Android 12+)
           - Custom theme overrides system theme color; the system theme color option is hidden while active and restored when custom is disabled
           - Custom background image: pick an image, center-cropped behind the app; it is blurred under liquid glass and can be removed
-          - Terminal defaults to ADB Shell when Shizuku Extra is started with root and follows service identity changes; su still switches to Root
+          - Terminal defaults to ADB Root when Shizuku Extra is started with root and follows service identity changes; su still switches to Root
           - Terminal prompt shows the current working directory and updates after cd
-          - Terminal top-right shows the current UID; exit in Root returns to the previous shell, and exit from ADB Shell or ADB returns to User mode
+          - Terminal top-right shows the current UID; exit in Root returns to the previous shell, and exit from ADB Root or ADB returns to User mode
           - App management also recognizes apps that request the official Shizuku API permission; restart the service and target apps after updating, and run only one Shizuku service
           - Wireless debugging pairing/start now requests Android 16+ local network/Nearby devices access and works when adbd advertises its Wi-Fi address instead of 127.0.0.1
           - Starting via a computer over USB ADB does not require the local network permission and keeps using the same starter command
           - "Learn Shizuku Extra" opens an in-app introduction; the About GitHub link now points to QFYNAwn/shizuku-extra
-          - Renamed the terminal ADB root mode to ADB Shell (prompt adb-shell)
+          - Terminal's root-started mode is named ADB Root (prompt adb-root)
           - Independent application id; can be installed alongside official Shizuku
 
           Build commit: ${GITHUB_SHA}

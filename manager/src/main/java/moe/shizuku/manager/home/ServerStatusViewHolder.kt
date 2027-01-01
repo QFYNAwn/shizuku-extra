@@ -44,7 +44,7 @@ class ServerStatusViewHolder(private val binding: HomeServerStatusBinding, root:
             iconView.setImageDrawable(ContextCompat.getDrawable(context, R.drawable.ic_server_error_24dp))
         }
         val user = when {
-            status.autoAdbShell -> context.getString(R.string.terminal_mode_adb_root)
+            status.autoAdbShell -> context.getString(R.string.home_status_mode_adb_shell)
             status.uid == 0 -> "root"
             else -> "adb"
         }

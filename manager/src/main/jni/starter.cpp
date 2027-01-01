@@ -221,7 +221,7 @@ static bool drop_to_shell_identity() {
             return false;
         }
     } else if (getuid() != 2000) {
-        perrorf("fatal: ADB Shell downgrade must start as root or shell\n");
+        perrorf("fatal: ADB Root UID 2000 downgrade must start as root or shell\n");
         return false;
     }
 

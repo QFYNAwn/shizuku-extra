@@ -70,7 +70,7 @@ gh run watch --repo QFYNAwn/shizuku-extra
 
 每次发布请使用新的 tag 和新的提交（APK 的 versionCode 来自 git 提交数）。tag 已存在时工作流会直接失败，不会覆盖已有 Release。
 
-应用的显示版本在根目录 `build.gradle` 的 `versionName` 中维护，当前为 `v1.0.9beta3.0`；`versionCode` 保持递增，便于覆盖安装之前的版本。
+应用的显示版本在根目录 `build.gradle` 的 `versionName` 中维护，当前为 `v1.0.9beta4.0`；`versionCode` 保持递增，便于覆盖安装之前的版本。
 
 普通 push 由 `.github/workflows/app.yml` 负责编译检查；这个工作流在非上游仓库上不会尝试使用官方的签名 secrets，release 会退回 debug 签名，仅用于验证能编译通过。
 
@@ -102,10 +102,10 @@ gh run watch --repo QFYNAwn/shizuku-extra
 - 自定义主题依赖 Android 12+ 的动态颜色能力，旧系统不显示该选项；更改主题色后界面会自动重建以应用新配色。
 - 自定义背景图：在 **设置 → 界面外观 → 背景图** 选择任意图片。图片会居中裁切、压缩后保存到应用私有目录；其他页面作为带遮罩的窗口背景，首页开启液态玻璃时图片会在玻璃层中模糊并带主题色遮罩，替代原来的极光色块。可用“移除背景图”删除。
 - 背景图不依赖 Android 12；自定义主题色仍需要 Android 12+ 动态取色。
-- 终端：普通用户 / ADB / ADB Shell / Root 四个模式。通过 root 启动 Shizuku Extra 后默认进入 **ADB Shell**（通过服务的 root 身份执行远程命令）；通过 ADB/无线调试启动时默认 ADB；服务未运行时默认普通用户。服务启动或身份变化后，终端会自动跟随新的默认模式（手动选择模式后保持手动选择）。输入 `su` 切换到 Root 模式：优先启动本地 `su`；本地 `su` 不可用且服务以 root 运行时会回退到远程 root shell；没有 root 权限时会提示失败。
-- 终端提示符显示当前模式与目录，例如 `adb-shell:/sdcard #`；执行 `cd` 后目录会更新。
-- 设置 → 终端中的开关可选择让 ADB Shell 降为 UID 2000（shell）：开启后 ADB Shell 会话以 UID 2000 运行，提示符使用 `$`，右上角显示 `UID 2000`；关闭时仍为 Root 身份。Root 模式始终是 Root，不受该开关影响。
-- **Root 启动自动降权**：设置 → 启动中的开关让以 Root 启动的 Shizuku Extra 服务在启动后永久降为 UID 2000（shell）。此时首页状态显示 `ADB Shell`，授权页只允许 ADB 授权；终端仍保持 ADB Shell / Root 模式（通过本地 Root 运行），不受该开关影响。切换开关会自动重启服务。
-- 终端右上角显示当前 UID（例如 `UID 0`、`UID 2000`）；Root 模式下输入 `exit` 返回进入 Root 前的模式，在 ADB Shell 或 ADB 模式下输入 `exit` 返回普通用户模式。
+- 终端：普通用户 / ADB / ADB Root / Root 四个模式。通过 root 启动 Shizuku Extra 后默认进入 **ADB Root**（通过服务的 root 身份执行远程命令）；通过 ADB/无线调试启动时默认 ADB；服务未运行时默认普通用户。服务启动或身份变化后，终端会自动跟随新的默认模式（手动选择模式后保持手动选择）。输入 `su` 切换到 Root 模式：优先启动本地 `su`；本地 `su` 不可用且服务以 root 运行时会回退到远程 root shell；没有 root 权限时会提示失败。
+- 终端提示符显示当前模式与目录，例如 `adb-root:/sdcard #`；执行 `cd` 后目录会更新。
+- 设置 → 终端中的开关可选择让 ADB Root 降为 UID 2000（shell）：开启后 ADB Root 会话以 UID 2000 运行，提示符使用 `$`，右上角显示 `UID 2000`；关闭时仍为 Root 身份。Root 模式始终是 Root，不受该开关影响。
+- **Root 启动自动降权**：设置 → 启动中的开关让以 Root 启动的 Shizuku Extra 服务在启动后永久降为 UID 2000（shell）。此时首页状态显示 `ADB Shell`，授权页只允许 ADB 授权；终端仍保持 ADB Root / Root 模式（通过本地 Root 运行），不受该开关影响。切换开关会自动重启服务。
+- 终端右上角显示当前 UID（例如 `UID 0`、`UID 2000`）；Root 模式下输入 `exit` 返回进入 Root 前的模式，在 ADB Root 或 ADB 模式下输入 `exit` 返回普通用户模式。
 - 终端是逐条命令的命令行控制台，没有完整 TTY，`top`、`vi` 等全屏程序不可用。
 - 液态玻璃的模糊作用于流动背景层；卡片、底部导航和终端表面透出模糊后的清透背景。

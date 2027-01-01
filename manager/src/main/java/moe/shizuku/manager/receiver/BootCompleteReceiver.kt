@@ -22,6 +22,9 @@ import moe.shizuku.manager.adb.AdbMdns
 import moe.shizuku.manager.adb.PreferenceAdbKeyStore
 import moe.shizuku.manager.starter.Starter
 import moe.shizuku.manager.utils.UserHandleCompat
+import moe.shizuku.manager.watchdog.WatchdogAlarm
+import moe.shizuku.manager.watchdog.WatchdogCore
+import moe.shizuku.manager.watchdog.WatchdogService
 import rikka.shizuku.Shizuku
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -34,7 +37,14 @@ class BootCompleteReceiver : BroadcastReceiver() {
             return
         }
 
-        if (UserHandleCompat.myUserId() > 0 || Shizuku.pingBinder()) return
+        if (UserHandleCompat.myUserId() > 0) return
+
+        if (ShizukuSettings.isWatchdogEnabled()) {
+            WatchdogAlarm.schedule(context)
+            WatchdogService.start(context, deferRecovery = true)
+        }
+
+        if (Shizuku.pingBinder()) return
 
         if (ShizukuSettings.getLastLaunchMode() == LaunchMethod.ROOT) {
             rootStart(context)
@@ -48,13 +58,18 @@ class BootCompleteReceiver : BroadcastReceiver() {
     }
 
     private fun rootStart(context: Context) {
-        if (!Shell.getShell().isRoot) {
-            //NotificationHelper.notify(context, AppConstants.NOTIFICATION_ID_STATUS, AppConstants.NOTIFICATION_CHANNEL_STATUS, R.string.notification_service_start_no_root)
-            Shell.getCachedShell()?.close()
-            return
-        }
+        WatchdogCore.beginManualStart()
+        try {
+            if (!Shell.getShell().isRoot) {
+                //NotificationHelper.notify(context, AppConstants.NOTIFICATION_ID_STATUS, AppConstants.NOTIFICATION_CHANNEL_STATUS, R.string.notification_service_start_no_root)
+                Shell.getCachedShell()?.close()
+                return
+            }
 
-        Shell.cmd(Starter.internalCommand).exec()
+            Shell.cmd(Starter.internalCommand).exec()
+        } finally {
+            WatchdogCore.endManualStart()
+        }
     }
 
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
@@ -64,6 +79,7 @@ class BootCompleteReceiver : BroadcastReceiver() {
         Settings.Global.putInt(cr, Settings.Global.ADB_ENABLED, 1)
         Settings.Global.putLong(cr, "adb_allowed_connection_time", 0L)
         val pending = goAsync()
+        WatchdogCore.beginManualStart()
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val latch = CountDownLatch(1)
@@ -87,6 +103,7 @@ class BootCompleteReceiver : BroadcastReceiver() {
                     adbMdns.stop()
                 }
             } finally {
+                WatchdogCore.endManualStart()
                 pending.finish()
             }
         }

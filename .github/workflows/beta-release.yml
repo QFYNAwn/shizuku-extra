@@ -94,6 +94,7 @@ jobs:
           Beta changes:
           - Liquid glass visual effect on the home screen
           - Toggle: Settings -> Appearance -> Liquid glass
+          - Optional service watchdog in Settings -> Startup: restarts a stopped or frozen Shizuku service using the last start method (root or wireless ADB), with a persistent notification, periodic fallback checks, a battery-optimization shortcut, and manual-stop pause
           - Built-in command-line terminal, reachable from the bottom Home/Terminal tabs
             - User, ADB, ADB Shell, and Root modes
             - Default mode follows the running Shizuku Extra service identity

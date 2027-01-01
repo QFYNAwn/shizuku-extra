@@ -10,6 +10,18 @@
             android:summary="@string/settings_start_on_boot_summary"
             android:title="@string/settings_start_on_boot" />
 
+        <rikka.material.preference.MaterialSwitchPreference
+            android:key="watchdog_enabled"
+            android:persistent="false"
+            android:title="@string/settings_watchdog"
+            android:summary="@string/settings_watchdog_summary" />
+
+        <Preference
+            android:key="watchdog_background"
+            android:persistent="false"
+            android:title="@string/settings_watchdog_background"
+            android:summary="@string/settings_watchdog_background_summary" />
+
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/settings_language">

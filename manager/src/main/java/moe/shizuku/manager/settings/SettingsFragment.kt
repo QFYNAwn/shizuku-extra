@@ -1,10 +1,15 @@
 package moe.shizuku.manager.settings
 
+import android.Manifest
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
+import android.provider.Settings
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.LayoutInflater
@@ -32,6 +37,8 @@ import moe.shizuku.manager.ktx.isComponentEnabled
 import moe.shizuku.manager.ktx.setComponentEnabled
 import moe.shizuku.manager.ktx.toHtml
 import moe.shizuku.manager.receiver.BootCompleteReceiver
+import moe.shizuku.manager.watchdog.WatchdogCore
+import moe.shizuku.manager.watchdog.WatchdogService
 import rikka.core.util.ResourceUtils
 import rikka.material.app.LocaleDelegate
 import rikka.recyclerview.addEdgeSpacing
@@ -48,6 +55,8 @@ class SettingsFragment : PreferenceFragmentCompat() {
     private lateinit var nightModePreference: IntegerSimpleMenuPreference
     private lateinit var blackNightThemePreference: TwoStatePreference
     private lateinit var startOnBootPreference: TwoStatePreference
+    private lateinit var watchdogPreference: TwoStatePreference
+    private lateinit var watchdogBackgroundPreference: Preference
     private lateinit var startupPreference: PreferenceCategory
     private lateinit var translationContributorsPreference: Preference
     private lateinit var useSystemColorPreference: TwoStatePreference
@@ -63,6 +72,17 @@ class SettingsFragment : PreferenceFragmentCompat() {
             }
         }
 
+    private val notificationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (!granted && isAdded) {
+                Toast.makeText(
+                    requireContext(),
+                    R.string.settings_watchdog_notification_denied,
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         val context = requireContext()
 
@@ -75,6 +95,8 @@ class SettingsFragment : PreferenceFragmentCompat() {
         nightModePreference = findPreference(KEY_NIGHT_MODE)!!
         blackNightThemePreference = findPreference(KEY_BLACK_NIGHT_THEME)!!
         startOnBootPreference = findPreference(KEEP_START_ON_BOOT)!!
+        watchdogPreference = findPreference(ShizukuSettings.WATCHDOG_ENABLED)!!
+        watchdogBackgroundPreference = findPreference("watchdog_background")!!
         startupPreference = findPreference("startup")!!
         translationContributorsPreference = findPreference("translation_contributors")!!
         useSystemColorPreference = findPreference(KEY_USE_SYSTEM_COLOR)!!
@@ -100,6 +122,38 @@ class SettingsFragment : PreferenceFragmentCompat() {
                     context.packageManager.isComponentEnabled(componentName) == newValue
                 } else false
             }
+
+        watchdogPreference.isChecked = ShizukuSettings.isWatchdogEnabled()
+        watchdogPreference.onPreferenceChangeListener =
+            Preference.OnPreferenceChangeListener { _: Preference?, newValue: Any ->
+                if (newValue is Boolean) {
+                    ShizukuSettings.setWatchdogEnabled(newValue)
+                    ShizukuSettings.setWatchdogUserStopped(false)
+                    if (newValue) {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                            requireContext().checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+                            PackageManager.PERMISSION_GRANTED
+                        ) {
+                            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                        WatchdogService.start(requireContext())
+                        WatchdogCore.requestRecovery(requireContext())
+                    } else {
+                        WatchdogService.stop(requireContext())
+                    }
+                    updateWatchdogBackgroundPreference()
+                    true
+                } else {
+                    false
+                }
+            }
+
+        watchdogBackgroundPreference.setOnPreferenceClickListener {
+            openWatchdogBackgroundSettings()
+            true
+        }
+        updateWatchdogBackgroundPreference()
+
         languagePreference.onPreferenceChangeListener =
             Preference.OnPreferenceChangeListener { _: Preference?, newValue: Any ->
                 if (newValue is String) {
@@ -215,6 +269,52 @@ class SettingsFragment : PreferenceFragmentCompat() {
             translationContributorsPreference.summary = contributors
         } else {
             translationContributorsPreference.isVisible = false
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updateWatchdogBackgroundPreference()
+    }
+
+    private fun updateWatchdogBackgroundPreference() {
+        if (!::watchdogBackgroundPreference.isInitialized) return
+
+        val enabled = ShizukuSettings.isWatchdogEnabled()
+        watchdogBackgroundPreference.isVisible = enabled
+        if (!enabled) return
+
+        val context = requireContext()
+        val ignoring = context.getSystemService(PowerManager::class.java)
+            ?.isIgnoringBatteryOptimizations(context.packageName) == true
+        watchdogBackgroundPreference.summary = context.getString(
+            if (ignoring) {
+                R.string.settings_watchdog_background_ignored
+            } else {
+                R.string.settings_watchdog_background_summary
+            }
+        )
+    }
+
+    private fun openWatchdogBackgroundSettings() {
+        val context = requireContext()
+        val packageUri = Uri.parse("package:${context.packageName}")
+        val ignoring = context.getSystemService(PowerManager::class.java)
+            ?.isIgnoringBatteryOptimizations(context.packageName) == true
+
+        val primaryIntent = if (ignoring) {
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri)
+        } else {
+            Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, packageUri)
+        }
+
+        try {
+            startActivity(primaryIntent)
+        } catch (_: Throwable) {
+            try {
+                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri))
+            } catch (_: Throwable) {
+            }
         }
     }
 

@@ -25,6 +25,8 @@ public class ShizukuSettings {
     public static final String NIGHT_MODE = "night_mode";
     public static final String LANGUAGE = "language";
     public static final String KEEP_START_ON_BOOT = "start_on_boot";
+    public static final String WATCHDOG_ENABLED = "watchdog_enabled";
+    private static final String WATCHDOG_USER_STOPPED = "watchdog_user_stopped";
 
     private static SharedPreferences sPreferences;
 
@@ -82,6 +84,22 @@ public class ShizukuSettings {
 
     public static void setLastLaunchMode(@LaunchMethod int method) {
         getPreferences().edit().putInt("mode", method).apply();
+    }
+
+    public static boolean isWatchdogEnabled() {
+        return getPreferences().getBoolean(WATCHDOG_ENABLED, false);
+    }
+
+    public static void setWatchdogEnabled(boolean enabled) {
+        getPreferences().edit().putBoolean(WATCHDOG_ENABLED, enabled).apply();
+    }
+
+    public static boolean isWatchdogUserStopped() {
+        return getPreferences().getBoolean(WATCHDOG_USER_STOPPED, false);
+    }
+
+    public static void setWatchdogUserStopped(boolean stopped) {
+        getPreferences().edit().putBoolean(WATCHDOG_USER_STOPPED, stopped).apply();
     }
 
     @AppCompatDelegate.NightMode

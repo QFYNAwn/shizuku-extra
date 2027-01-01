@@ -20,6 +20,8 @@ import moe.shizuku.manager.adb.AdbKeyException
 import moe.shizuku.manager.adb.PreferenceAdbKeyStore
 import moe.shizuku.manager.app.AppBarActivity
 import moe.shizuku.manager.databinding.StarterActivityBinding
+import moe.shizuku.manager.watchdog.WatchdogCore
+import moe.shizuku.manager.watchdog.WatchdogService
 import rikka.lifecycle.Resource
 import rikka.lifecycle.Status
 import rikka.lifecycle.viewModels
@@ -42,6 +44,11 @@ class StarterActivity : AppBarActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        WatchdogCore.beginManualStart()
+        if (ShizukuSettings.isWatchdogEnabled()) {
+            WatchdogService.start(this)
+        }
 
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.setHomeAsUpIndicator(R.drawable.ic_close_24)
@@ -91,6 +98,11 @@ class StarterActivity : AppBarActivity() {
             }
             binding.text1.text = output
         }
+    }
+
+    override fun onDestroy() {
+        WatchdogCore.endManualStart()
+        super.onDestroy()
     }
 
     companion object {

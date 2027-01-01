@@ -43,6 +43,8 @@ import moe.shizuku.manager.management.appsViewModel
 import moe.shizuku.manager.settings.SettingsActivity
 import moe.shizuku.manager.terminal.TerminalFragment
 import moe.shizuku.manager.utils.AppIconCache
+import moe.shizuku.manager.watchdog.WatchdogCore
+import moe.shizuku.manager.watchdog.WatchdogService
 import rikka.core.ktx.unsafeLazy
 import rikka.lifecycle.Status
 import rikka.lifecycle.viewModels
@@ -155,6 +157,13 @@ abstract class HomeActivity : AppBarActivity() {
         Shizuku.addBinderReceivedListenerSticky(binderReceivedListener)
         Shizuku.addBinderDeadListener(binderDeadListener)
         selectTab(currentTab, initial = true)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (ShizukuSettings.isWatchdogEnabled()) {
+            WatchdogService.start(this)
+        }
     }
 
     fun runWithLocalNetworkPermission(action: LocalNetworkAction) {
@@ -482,6 +491,7 @@ abstract class HomeActivity : AppBarActivity() {
                 MaterialAlertDialogBuilder(this)
                     .setMessage(R.string.dialog_stop_message)
                     .setPositiveButton(android.R.string.ok) { _: DialogInterface?, _: Int ->
+                        WatchdogCore.onUserStopped()
                         try {
                             Shizuku.exit()
                         } catch (e: Throwable) {

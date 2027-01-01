@@ -106,6 +106,7 @@ jobs:
           - App authorization lists every installed app with a loading spinner, search, and All / Authorized / Unauthorized filters, pins authorized apps first, and shows authorization buttons for the current ADB/root start mode
           - Swipe left or right over the Home card list or Terminal content to switch between Home and Terminal, including when started on a scrollable list or terminal output
           - Built-in terminal with User, ADB, ADB Shell, and Root modes
+          - Optional service watchdog under Settings -> Startup that restarts a stopped or frozen Shizuku service using the last start method (root or wireless ADB)
           - Terminal prompt shows the current directory and updates after cd; the top-right shows the current UID
           - "su" switches to Root; exit returns to the previous shell and then to User; terminal sessions survive Home/Terminal tab switches
           - App authorization supports standard Shizuku apps that request the official Shizuku API permission

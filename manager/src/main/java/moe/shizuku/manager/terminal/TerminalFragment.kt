@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import androidx.fragment.app.Fragment
 import moe.shizuku.manager.R
+import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.databinding.TerminalFragmentBinding
 import rikka.shizuku.Shizuku
 
@@ -24,11 +25,14 @@ class TerminalFragment : Fragment() {
     private lateinit var modeInfo: TerminalModeInfo
     private var currentMode = TerminalMode.USER
     private var session: TerminalSession? = null
+    private var sessionMode: TerminalMode? = null
+    private var sessionUidDowngraded = false
     private var busy = false
     private var active = false
     private var sessionStarted = false
     private var manualMode = false
     private var pendingModeSync = false
+    private var pendingUidDowngradeSync = false
     private var currentDirectory = "/"
     private var updatingChips = false
     private var scrollPending = false
@@ -80,8 +84,17 @@ class TerminalFragment : Fragment() {
     fun setActive(active: Boolean) {
         this.active = active
         if (active && _binding != null) {
-            startInitialSession()
+            if (sessionStarted) {
+                syncUidDowngradeSetting()
+            } else {
+                startInitialSession()
+            }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        syncUidDowngradeSetting()
     }
 
     private fun startInitialSession() {
@@ -201,13 +214,50 @@ class TerminalFragment : Fragment() {
     private fun updateUidLabel() {
         val uid = when (currentMode) {
             TerminalMode.USER -> Process.myUid()
-            TerminalMode.ADB, TerminalMode.ADB_ROOT -> if (modeInfo.serviceRunning) modeInfo.serviceUid else null
+            TerminalMode.ADB -> if (modeInfo.serviceRunning) modeInfo.serviceUid else null
+            TerminalMode.ADB_ROOT -> if (modeInfo.serviceRunning) {
+                if (isAdbShellDowngraded()) 2000 else modeInfo.serviceUid
+            } else {
+                null
+            }
             TerminalMode.ROOT -> 0
         }
         binding.terminalUid.text = if (uid != null) {
             getString(R.string.terminal_uid_value, uid)
         } else {
             getString(R.string.terminal_uid_unknown)
+        }
+    }
+
+    private fun isAdbShellDowngraded(): Boolean {
+        if (currentMode != TerminalMode.ADB_ROOT) {
+            return false
+        }
+        return if (session != null && sessionMode == TerminalMode.ADB_ROOT) {
+            sessionUidDowngraded
+        } else {
+            ShizukuSettings.isTerminalAdbShellUid2000Enabled()
+        }
+    }
+
+    private fun syncUidDowngradeSetting() {
+        if (!active || !sessionStarted || _binding == null) {
+            return
+        }
+        if (currentMode != TerminalMode.ADB_ROOT ||
+            session == null ||
+            sessionMode != TerminalMode.ADB_ROOT
+        ) {
+            return
+        }
+        val enabled = ShizukuSettings.isTerminalAdbShellUid2000Enabled()
+        if (enabled == sessionUidDowngraded) {
+            return
+        }
+        if (busy) {
+            pendingUidDowngradeSync = true
+        } else {
+            restartCurrentMode()
         }
     }
 
@@ -221,6 +271,9 @@ class TerminalFragment : Fragment() {
     private fun startSession(mode: TerminalMode, info: TerminalModeInfo): Boolean {
         val old = session
         session = null
+        sessionMode = null
+        sessionUidDowngraded = false
+        pendingUidDowngradeSync = false
         sessionGeneration++
         busy = false
         commandId = 0
@@ -264,7 +317,12 @@ class TerminalFragment : Fragment() {
                 }
             }
 
-            session = TerminalSession.open(mode, info, listener)
+            val adbShellUid2000 = mode == TerminalMode.ADB_ROOT &&
+                ShizukuSettings.isTerminalAdbShellUid2000Enabled()
+            session = TerminalSession.open(mode, info, listener, adbShellUid2000)
+            sessionMode = mode
+            sessionUidDowngraded = mode == TerminalMode.ADB_ROOT && adbShellUid2000
+            updateUidLabel()
             appendOutputLine(getString(R.string.terminal_ready, getString(mode.labelRes)))
             appendOutputLine(getString(R.string.terminal_tty_hint))
             if (mode != TerminalMode.ROOT && info.rootAvailable) {
@@ -461,10 +519,17 @@ class TerminalFragment : Fragment() {
         } else {
             appendPrompt()
         }
+        if (pendingUidDowngradeSync) {
+            pendingUidDowngradeSync = false
+            syncUidDowngradeSetting()
+        }
     }
 
     private fun onSessionClosedInternal() {
         session = null
+        sessionMode = null
+        sessionUidDowngraded = false
+        pendingUidDowngradeSync = false
         busy = false
         updateBusyUi()
         appendOutputLine(getString(R.string.terminal_shell_exited))
@@ -481,7 +546,8 @@ class TerminalFragment : Fragment() {
     }
 
     private fun appendPrompt() {
-        binding.output.append(currentMode.prompt(currentDirectory))
+        val isRoot = currentMode.isRoot && !isAdbShellDowngraded()
+        binding.output.append(currentMode.prompt(currentDirectory, isRoot))
         scrollToBottom()
     }
 

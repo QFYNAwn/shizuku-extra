@@ -24,6 +24,18 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory
+        android:key="terminal"
+        android:title="@string/terminal_title">
+
+        <rikka.material.preference.MaterialSwitchPreference
+            android:defaultValue="false"
+            android:key="terminal_adb_shell_uid_2000"
+            android:summary="@string/settings_terminal_adb_shell_uid_2000_summary"
+            android:title="@string/settings_terminal_adb_shell_uid_2000" />
+
+    </PreferenceCategory>
+
     <PreferenceCategory android:title="@string/settings_language">
 
         <rikka.preference.SimpleMenuPreference

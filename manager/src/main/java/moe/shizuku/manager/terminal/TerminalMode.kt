@@ -12,8 +12,8 @@ internal enum class TerminalMode(@StringRes val labelRes: Int, val promptName: S
     val isRoot: Boolean
         get() = this == ADB_ROOT || this == ROOT
 
-    fun prompt(directory: String): String {
-        val symbol = if (isRoot) "#" else "\$"
+    fun prompt(directory: String, root: Boolean = isRoot): String {
+        val symbol = if (root) "#" else "\$"
         val currentDirectory = directory.ifEmpty { "/" }
         return "${promptName}:${currentDirectory} ${symbol} "
     }

@@ -2,6 +2,7 @@ package moe.shizuku.manager.terminal
 
 import android.os.Parcel
 import android.system.Os
+import moe.shizuku.manager.starter.Starter
 import moe.shizuku.manager.utils.EnvironmentUtils
 import rikka.shizuku.Shizuku
 import rikka.shizuku.ShizukuApiConstants
@@ -150,12 +151,23 @@ internal class TerminalSession private constructor(
         fun open(
             mode: TerminalMode,
             info: TerminalModeInfo,
-            listener: Listener
+            listener: Listener,
+            adbShellUid2000: Boolean = false
         ): TerminalSession {
             return when (mode) {
                 TerminalMode.USER -> openLocal("/system/bin/sh", listener)
                 TerminalMode.ADB -> openRemote(listener)
-                TerminalMode.ADB_ROOT -> openRemote(listener)
+                TerminalMode.ADB_ROOT -> openRemote(
+                    listener,
+                    if (adbShellUid2000) {
+                        arrayOf(
+                            "-c",
+                            "exec ${shellQuote(Starter.userCommand)} --shell-uid-2000"
+                        )
+                    } else {
+                        emptyArray()
+                    }
+                )
                 TerminalMode.ROOT -> {
                     var lastError: Throwable? = null
                     if (EnvironmentUtils.isRooted()) {
@@ -189,7 +201,14 @@ internal class TerminalSession private constructor(
             return TerminalSession(process.outputStream, process.inputStream, process, listener)
         }
 
-        private fun openRemote(listener: Listener): TerminalSession {
+        private fun shellQuote(value: String): String {
+            return "'" + value.replace("'", "'\\''") + "'"
+        }
+
+        private fun openRemote(
+            listener: Listener,
+            args: Array<String> = emptyArray()
+        ): TerminalSession {
             if (!Shizuku.pingBinder()) {
                 throw IOException("Shizuku Extra service is not running")
             }
@@ -208,7 +227,7 @@ internal class TerminalSession private constructor(
                     data.writeFileDescriptor(stdin[0])
                     data.writeFileDescriptor(stdout[1])
                     data.writeFileDescriptor(stdout[1])
-                    data.writeStringArray(emptyArray<String>())
+                    data.writeStringArray(args)
                     data.writeStringArray(arrayOf("RISH_PRESERVE_ENV=0"))
                     data.writeString("/")
 

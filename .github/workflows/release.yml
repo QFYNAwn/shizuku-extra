@@ -107,6 +107,7 @@ jobs:
           - App list loading is faster through cached package, label, and authorization data, with automatic cache refresh on package or service changes
           - Swipe left or right over the Home card list or Terminal content to switch between Home and Terminal, including when started on a scrollable list or terminal output
           - Built-in terminal with User, ADB, ADB Shell, and Root modes
+          - ADB Shell can optionally drop to UID 2000 (shell) when enabled under Settings -> Terminal; Root mode is unaffected
           - Optional service watchdog under Settings -> Startup that restarts a stopped or frozen Shizuku service using the last start method (root or wireless ADB), with a persistent notification, periodic fallback checks, a battery-optimization shortcut, and manual-stop pause
           - Terminal prompt shows the current directory and updates after cd; the top-right shows the current UID
           - "su" switches to Root; exit returns to the previous shell and then to User; terminal sessions survive Home/Terminal tab switches

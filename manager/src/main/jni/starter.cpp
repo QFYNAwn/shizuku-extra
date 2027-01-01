@@ -5,7 +5,9 @@
 #include <dirent.h>
 #include <ctime>
 #include <cstring>
+#include <grp.h>
 #include <libgen.h>
+#include <sys/types.h>
 #include <sys/stat.h>
 #include <sys/system_properties.h>
 #include <cerrno>
@@ -181,12 +183,75 @@ static int switch_cgroup() {
     return -1;
 }
 
+static int run_shell_uid_2000() {
+    static const gid_t shell_groups[] = {
+            2000, // shell
+            1004, // input
+            1007, // log
+            1011, // adb
+            1015, // sdcard_rw
+            1028, // sdcard_r
+            3001, // net_bt_admin
+            3002, // net_bt
+            3003, // inet
+            3006, // net_bw_stats
+            3009, // readproc
+            3011  // uhid
+    };
+
+    if (getuid() == 0) {
+        if (setgroups(sizeof(shell_groups) / sizeof(shell_groups[0]), shell_groups) != 0) {
+            perrorf("fatal: setgroups failed: %s\n", strerror(errno));
+            return 126;
+        }
+        if (setgid(2000) != 0) {
+            perrorf("fatal: setgid(2000) failed: %s\n", strerror(errno));
+            return 126;
+        }
+        if (setuid(2000) != 0) {
+            perrorf("fatal: setuid(2000) failed: %s\n", strerror(errno));
+            return 126;
+        }
+    } else if (getuid() != 2000) {
+        perrorf("fatal: ADB Shell downgrade must start as root or shell\n");
+        return 126;
+    }
+
+    if (getuid() != 2000 || getgid() != 2000) {
+        perrorf("fatal: failed to switch to UID/GID 2000\n");
+        return 126;
+    }
+
+    int fd = open("/proc/self/attr/current", O_WRONLY | O_CLOEXEC);
+    if (fd >= 0) {
+        static const char shell_context[] = "u:r:shell:s0";
+        if (write(fd, shell_context, sizeof(shell_context)) != (ssize_t) sizeof(shell_context)) {
+            LOGW("unable to switch SELinux context to shell; continuing as uid 2000");
+        }
+        close(fd);
+    }
+
+    setenv("HOME", "/", 1);
+    setenv("USER", "shell", 1);
+    setenv("LOGNAME", "shell", 1);
+    execl("/system/bin/sh", "/system/bin/sh", (char *) nullptr);
+    perrorf("fatal: can't execute shell: %s\n", strerror(errno));
+    return 126;
+}
+
 int main(int argc, char *argv[]) {
+    bool shell_uid_2000 = false;
     std::string apk_path;
     for (int i = 0; i < argc; ++i) {
-        if (strncmp(argv[i], "--apk=", 6) == 0) {
+        if (strcmp(argv[i], "--shell-uid-2000") == 0) {
+            shell_uid_2000 = true;
+        } else if (strncmp(argv[i], "--apk=", 6) == 0) {
             apk_path = argv[i] + 6;
         }
+    }
+
+    if (shell_uid_2000) {
+        return run_shell_uid_2000();
     }
 
     uid_t uid = getuid();

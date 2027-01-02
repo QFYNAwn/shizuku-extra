@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag, must contain beta (for example: beta-1 or v1.1.0beta6.0)'
+        description: 'Release tag, must contain beta (for example: beta-1 or v1.1.0beta7.0)'
         required: true
         type: string
 
@@ -29,7 +29,7 @@ jobs:
       - name: Validate tag
         run: |
           if [[ ! "$TAG" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || [[ ! "$TAG" =~ beta ]]; then
-            echo "tag must be a valid git tag containing 'beta' (for example: beta-1 or v1.1.0beta6.0)" >&2
+            echo "tag must be a valid git tag containing 'beta' (for example: beta-1 or v1.1.0beta7.0)" >&2
             exit 1
           fi
           if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null 2>&1; then
@@ -134,6 +134,8 @@ jobs:
           - Authorization in ADB mode no longer depends on the server holding GRANT_RUNTIME_PERMISSIONS; the modern permission dialog can still authorize apps, and Android 17 package/permission API calls use signature-compatible fallbacks
           - Permission requests no longer hang until the client times out when app info lookup fails; the dialog can fall back to the package name
           - rish no longer aborts after 5 seconds while the permission dialog is open, and Android 17 UserService startup no longer crashes in LoadedApk.makeApplicationInner (with a rish library-loading fallback)
+          - Android 17 UserService startup now initializes ActivityThread AppBindData before makeApplication, fixing the MT Manager shell timeout while keeping Application creation when possible
+          - ADB start success now shows the 3-second countdown and returns to Home again; the binder listener is sticky and permission dialogs dispatch a denial on dismissal so clients cannot hang indefinitely
           - Independent application id; can be installed alongside official Shizuku
 
           Build commit: ${GITHUB_SHA}

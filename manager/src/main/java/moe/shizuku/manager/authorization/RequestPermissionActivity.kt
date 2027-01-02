@@ -26,8 +26,11 @@ import java.util.concurrent.TimeUnit
 class RequestPermissionActivity : AppActivity() {
 
     private lateinit var dialog: Dialog
+    private var resultSent = false
 
     private fun setResult(requestUid: Int, requestPid: Int, requestCode: Int, allowed: Boolean, onetime: Boolean) {
+        if (resultSent) return
+        resultSent = true
         val data = Bundle()
         data.putBoolean(REQUEST_PERMISSION_REPLY_ALLOWED, allowed)
         data.putBoolean(REQUEST_PERMISSION_REPLY_IS_ONETIME, onetime)
@@ -37,6 +40,18 @@ class RequestPermissionActivity : AppActivity() {
             LOGGER.e("dispatchPermissionConfirmationResult")
         }
         AuthorizationManager.invalidateGrantedCache(requestUid)
+    }
+
+    override fun onDestroy() {
+        if (!resultSent && !isChangingConfigurations) {
+            val uid = intent?.getIntExtra("uid", -1) ?: -1
+            val pid = intent?.getIntExtra("pid", -1) ?: -1
+            val requestCode = intent?.getIntExtra("requestCode", -1) ?: -1
+            if (uid != -1 && pid != -1 && requestCode != -1) {
+                setResult(uid, pid, requestCode, allowed = false, onetime = true)
+            }
+        }
+        super.onDestroy()
     }
 
     private fun checkSelfPermission(): Boolean {

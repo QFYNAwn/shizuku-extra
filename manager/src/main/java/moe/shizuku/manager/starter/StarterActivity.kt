@@ -1,6 +1,7 @@
 package moe.shizuku.manager.starter
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import androidx.lifecycle.LiveData
@@ -12,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import moe.shizuku.manager.AppConstants.EXTRA
+import moe.shizuku.manager.MainActivity
 import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.adb.AdbClient
@@ -32,6 +34,9 @@ import javax.net.ssl.SSLProtocolException
 private class NotRootedException : Exception()
 
 class StarterActivity : AppBarActivity() {
+
+    private var waitingForService = false
+    private var serviceStartedListener: Shizuku.OnBinderReceivedListener? = null
 
     private val viewModel by viewModels {
         ViewModel(
@@ -58,20 +63,32 @@ class StarterActivity : AppBarActivity() {
 
         viewModel.output.observe(this) {
             val output = it.data!!.trim()
-            if (output.endsWith("info: shizuku_starter exit with 0")) {
+            if (!waitingForService && output.contains("info: shizuku_starter exit with 0")) {
+                waitingForService = true
                 viewModel.appendOutput("")
                 viewModel.appendOutput("Waiting for service...")
 
-                Shizuku.addBinderReceivedListener(object : Shizuku.OnBinderReceivedListener {
+                val listener = object : Shizuku.OnBinderReceivedListener {
                     override fun onBinderReceived() {
+                        serviceStartedListener = null
                         Shizuku.removeBinderReceivedListener(this)
+                        if (isFinishing || isDestroyed) return
+
                         viewModel.appendOutput("Service started, this window will be automatically closed in 3 seconds")
 
                         window?.decorView?.postDelayed({
-                            if (!isFinishing) finish()
+                            if (!isFinishing && !isDestroyed) {
+                                startActivity(Intent(this@StarterActivity, MainActivity::class.java)
+                                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+                                finish()
+                            }
                         }, 3000)
                     }
-                })
+                }
+                serviceStartedListener = listener
+                // The service may already be running by the time the starter reports success;
+                // a sticky listener ensures the countdown starts instead of waiting forever.
+                Shizuku.addBinderReceivedListenerSticky(listener)
             } else if (it.status == Status.ERROR) {
                 var message = 0
                 when (it.error) {
@@ -101,6 +118,10 @@ class StarterActivity : AppBarActivity() {
     }
 
     override fun onDestroy() {
+        serviceStartedListener?.let {
+            Shizuku.removeBinderReceivedListener(it)
+            serviceStartedListener = null
+        }
         WatchdogCore.endManualStart()
         super.onDestroy()
     }

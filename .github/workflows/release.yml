@@ -126,6 +126,8 @@ jobs:
           - Authorization in ADB mode no longer depends on the server holding GRANT_RUNTIME_PERMISSIONS; the modern permission dialog can still authorize apps, and Android 17 package/permission API calls use signature-compatible fallbacks
           - Permission requests no longer hang until the client times out when app info lookup fails; the dialog can fall back to the package name
           - rish no longer aborts after 5 seconds while the permission dialog is open, and Android 17 UserService startup no longer crashes in LoadedApk.makeApplicationInner (with a rish library-loading fallback)
+          - Android 17 UserService startup now initializes ActivityThread AppBindData before makeApplication, fixing the MT Manager shell timeout while keeping Application creation when possible
+          - ADB start success now shows the 3-second countdown and returns to Home again; the binder listener is sticky and permission dialogs dispatch a denial on dismissal so clients cannot hang indefinitely
           - The authorized application count on Home now refreshes after authorization changes when returning to Home
           - Custom theme color dialog now closes immediately after applying a color and no longer reopens
           - Removed the "Participate in translation" entry from Settings

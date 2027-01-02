@@ -101,7 +101,11 @@ class RequestPermissionActivity : AppActivity() {
             finish()
             return
         }
-        if (!checkSelfPermission()) {
+        // Shizuku API 11+ authorizes clients through its own flags rather than the
+        // legacy API_V23 runtime permission. Do not let the ADB-settings check block
+        // the modern authorization dialog; the extra-step warning on Home still applies
+        // to apps that need the old runtime permission.
+        if (Shizuku.isPreV11() && !checkSelfPermission()) {
             setResult(uid, pid, requestCode, allowed = false, onetime = true)
             return
         }

@@ -70,6 +70,9 @@ object ShizukuSystemApis {
             PermissionManagerApis.checkPermission(permName, pkgName, userId)
         } catch (tr: RemoteException) {
             throw RuntimeException(tr.message, tr)
+        } catch (tr: Throwable) {
+            Log.w("ShizukuSystemApis", "checkPermission failed", tr)
+            PackageManager.PERMISSION_DENIED
         }
     }
 
@@ -79,8 +82,8 @@ object ShizukuSystemApis {
         }
         try {
             PermissionManagerApis.grantRuntimePermission(packageName, permissionName, userId)
-        } catch (tr: RemoteException) {
-            throw RuntimeException(tr.message, tr)
+        } catch (tr: Throwable) {
+            Log.w("ShizukuSystemApis", "grantRuntimePermission failed", tr)
         }
     }
 
@@ -90,8 +93,8 @@ object ShizukuSystemApis {
         }
         try {
             PermissionManagerApis.revokeRuntimePermission(packageName, permissionName, userId)
-        } catch (tr: RemoteException) {
-            throw RuntimeException(tr.message, tr)
+        } catch (tr: Throwable) {
+            Log.w("ShizukuSystemApis", "revokeRuntimePermission failed", tr)
         }
     }
 }

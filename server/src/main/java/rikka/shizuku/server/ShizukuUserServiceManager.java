@@ -11,6 +11,7 @@ import java.util.Map;
 
 import moe.shizuku.common.util.DiscoveryCompat;
 import moe.shizuku.starter.ServiceStarter;
+import rikka.shizuku.server.util.Android17Compat;
 import rikka.hidden.compat.PackageManagerApis;
 import rikka.shizuku.server.util.UserHandleCompat;
 
@@ -49,7 +50,7 @@ public class ShizukuUserServiceManager extends UserServiceManager {
                 String newSourceDir = null;
 
                 for (int userId : DiscoveryCompat.getUserIdsNoThrow()) {
-                    PackageInfo pi = PackageManagerApis.getPackageInfoNoThrow(packageName, 0, userId);
+                    PackageInfo pi = Android17Compat.getPackageInfo(packageName, 0, userId);
                     if (pi != null && pi.applicationInfo != null && pi.applicationInfo.sourceDir != null) {
                         newSourceDir = pi.applicationInfo.sourceDir;
                         break;

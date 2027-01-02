@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag, must contain beta (for example: beta-1 or v1.1.0beta4.0)'
+        description: 'Release tag, must contain beta (for example: beta-1 or v1.1.0beta5.0)'
         required: true
         type: string
 
@@ -29,7 +29,7 @@ jobs:
       - name: Validate tag
         run: |
           if [[ ! "$TAG" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || [[ ! "$TAG" =~ beta ]]; then
-            echo "tag must be a valid git tag containing 'beta' (for example: beta-1 or v1.1.0beta4.0)" >&2
+            echo "tag must be a valid git tag containing 'beta' (for example: beta-1 or v1.1.0beta5.0)" >&2
             exit 1
           fi
           if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null 2>&1; then
@@ -131,6 +131,7 @@ jobs:
           - Custom background images now cover the status bar and app bar on Home and other toolbar screens, with or without Liquid Glass
           - Application management and Terminal entries remain reachable when the ADB permission check is limited; the extra-step warning is still shown
           - App management now lists installed packages on Android 17; the platform package and user enumeration APIs changed and previously left the list empty
+          - Authorization in ADB mode no longer depends on the server holding GRANT_RUNTIME_PERMISSIONS; the modern permission dialog can still authorize apps, and Android 17 package/permission API calls use signature-compatible fallbacks
           - Independent application id; can be installed alongside official Shizuku
 
           Build commit: ${GITHUB_SHA}

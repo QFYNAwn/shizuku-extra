@@ -22,7 +22,6 @@ import rikka.shizuku.ShizukuApiConstants.REQUEST_PERMISSION_REPLY_IS_ONETIME
 import rikka.shizuku.server.ktx.workerHandler
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.TimeoutException
 
 class RequestPermissionActivity : AppActivity() {
 
@@ -76,13 +75,17 @@ class RequestPermissionActivity : AppActivity() {
 
         Shizuku.addBinderReceivedListenerSticky(listener, workerHandler)
 
-        return try {
+        val received = try {
             countDownLatch.await(5, TimeUnit.SECONDS)
-            true
-        } catch (e: TimeoutException) {
-            LOGGER.e(e, "Binder not received in 5s")
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt()
             false
         }
+        if (!received) {
+            Shizuku.removeBinderReceivedListener(listener)
+            LOGGER.e("Binder not received in 5s")
+        }
+        return received
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -96,10 +99,17 @@ class RequestPermissionActivity : AppActivity() {
         val uid = intent.getIntExtra("uid", -1)
         val pid = intent.getIntExtra("pid", -1)
         val requestCode = intent.getIntExtra("requestCode", -1)
-        val ai = intent.getParcelableExtra<ApplicationInfo>("applicationInfo")
-        if (uid == -1 || pid == -1 || ai == null) {
+        val suppliedAi = intent.getParcelableExtra<ApplicationInfo>("applicationInfo")
+        val packageName = suppliedAi?.packageName ?: intent.getStringExtra("packageName")
+        if (uid == -1 || pid == -1 || packageName == null) {
             finish()
             return
+        }
+        val ai = suppliedAi ?: try {
+            @Suppress("DEPRECATION")
+            packageManager.getApplicationInfo(packageName, 0)
+        } catch (_: Throwable) {
+            null
         }
         // Shizuku API 11+ authorizes clients through its own flags rather than the
         // legacy API_V23 runtime permission. Do not let the ADB-settings check block
@@ -111,9 +121,9 @@ class RequestPermissionActivity : AppActivity() {
         }
 
         val label = try {
-            ai.loadLabel(packageManager)
+            ai?.loadLabel(packageManager)?.toString() ?: packageName
         } catch (e: Exception) {
-            ai.packageName
+            packageName
         }
 
         val binding = ConfirmationDialogBinding.inflate(layoutInflater).apply {

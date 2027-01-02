@@ -24,10 +24,39 @@ subprojects {
     }
 }
 
+// The api submodule is pinned upstream. Apply local Android 17 fixes before
+// any module compiles; these patches are dropped once upstream ships them.
+def submodulePatches = [
+        'patches/RishConfig.java': 'api/rish/src/main/java/rikka/rish/RishConfig.java',
+        'patches/UserService.java': 'api/server-shared/src/main/java/rikka/shizuku/server/UserService.java',
+]
+
+tasks.register('applySubmodulePatches') {
+    doLast {
+        submodulePatches.each { source, target ->
+            def sourceFile = rootProject.file(source)
+            def targetFile = rootProject.file(target)
+            if (!sourceFile.exists()) {
+                throw new GradleException("Missing submodule patch: ${sourceFile}")
+            }
+            copy {
+                from sourceFile
+                into targetFile.parentFile
+            }
+        }
+    }
+}
+
+subprojects {
+    tasks.matching { it.name == 'preBuild' }.configureEach {
+        dependsOn rootProject.tasks.named('applySubmodulePatches')
+    }
+}
+
 apply from: 'api/manifest.gradle'
 def gitCommitCount = Integer.parseInt('git rev-list --count HEAD'.execute([], project.rootDir).text.trim())
 ext {
     // Shizuku Extra has its own version name; versionCode stays monotonic for updates.
     versionCode = gitCommitCount
-    versionName = "v1.1.0beta4.0"
+    versionName = "v1.1.0beta5.0"
 }

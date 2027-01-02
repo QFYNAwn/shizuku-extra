@@ -121,6 +121,7 @@ jobs:
 
           Fixes:
           - Custom background images now cover the status bar and app bar on Home and other toolbar screens, with or without Liquid Glass
+          - Application management and Terminal entries remain reachable when the ADB permission check is limited; the extra-step warning is still shown
           - The authorized application count on Home now refreshes after authorization changes when returning to Home
           - Custom theme color dialog now closes immediately after applying a color and no longer reopens
           - Removed the "Participate in translation" entry from Settings
